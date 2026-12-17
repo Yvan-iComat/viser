@@ -23,6 +23,7 @@ export const SingleGlbAsset = React.forwardRef<
   const { gltf, meshes, meshMatrices, mixerRef } = useGlbLoader(
     message.props.glb_data,
     message.props.smooth_shading,
+    message.props.preserve_normals,
   );
 
   // Apply shadow settings directly to the model.

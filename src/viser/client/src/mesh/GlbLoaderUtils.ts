@@ -34,6 +34,7 @@ export function disposeNode(node: any) {
 export function useGlbLoader(
   glb_data: Uint8Array,
   smoothShading: boolean = true,
+  preserveNormals: boolean = false,
 ) {
   // State for loaded model and meshes, tagged by the exact input object they
   // were parsed from. On a `glb_data` change, render must stop returning the
@@ -109,12 +110,14 @@ export function useGlbLoader(
         const meshMatrices: THREE.Matrix4[] = [];
         gltf?.scene.traverse((obj) => {
           if (obj instanceof THREE.Mesh) {
-            // Merge duplicated vertices so computeVertexNormals averages
-            // normals across shared vertices (smooth shading). Delete stale
-            // normals first to force recomputation.
-            obj.geometry = BufferGeometryUtils.mergeVertices(obj.geometry);
-            obj.geometry.deleteAttribute("normal");
-            obj.geometry.computeVertexNormals();
+            if (!preserveNormals || !obj.geometry.hasAttribute("normal")) {
+              // Merge duplicated vertices so computeVertexNormals averages
+              // normals across shared vertices (smooth shading). Delete stale
+              // normals first to force recomputation.
+              obj.geometry = BufferGeometryUtils.mergeVertices(obj.geometry);
+              obj.geometry.deleteAttribute("normal");
+              obj.geometry.computeVertexNormals();
+            }
 
             // Set smooth or flat shading on materials based on argument.
             if (obj.material) {
@@ -170,7 +173,7 @@ export function useGlbLoader(
         loadedScene.traverse(disposeNode);
       }
     };
-  }, [glb_data, smoothShading]);
+  }, [glb_data, smoothShading, preserveNormals]);
 
   // Return the loaded model, meshes, per-mesh matrices, and mixer for
   // animation updates.

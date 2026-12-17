@@ -8,9 +8,17 @@ An edge is sharp when the angle between its two face normals exceeds a crease
 angle, when it is listed explicitly by the caller, or when it is a boundary or
 non-manifold edge.
 
-Because the output topology already encodes the creases, a renderer that
-recomputes per-vertex normals from the index buffer (as the viser client does)
-reproduces the same shading.
+CAD exports are often tessellated one B-rep face at a time, so two faces that
+meet along a curve each cut it into their own chords: their vertices along the
+seam do not coincide (T-junctions, cracks) and the seam is an open boundary in
+the mesh topology. Open edges are therefore paired with the open edges that
+run along them ("crack partners") and treated as interior edges for the crease
+test: a sharp pair is a feature edge, a smooth pair carries normals across.
+
+Where a crack partner shares a vertex, the split topology encodes the result.
+Elsewhere, the normals blended across the crack cannot be expressed in the
+index buffer: renderers must use the returned `normals` rather than recompute
+them from the faces.
 """
 
 from __future__ import annotations
@@ -20,6 +28,12 @@ import dataclasses
 import numpy as np
 import numpy.typing as npt
 
+_CRACK_RELATIVE_TOLERANCE = 1e-5
+"""Default crack tolerance, as a fraction of the mesh bounding-box diagonal."""
+
+_CRACK_MAX_ANGLE = np.deg2rad(10.0)
+"""Open edges are crack partners only if their directions are this close."""
+
 
 @dataclasses.dataclass(frozen=True)
 class CreaseSplitResult:
@@ -28,14 +42,17 @@ class CreaseSplitResult:
     faces: npt.NDArray[np.uint32]
     """(F, 3) faces indexing into `vertices`. Face order is preserved."""
     normals: npt.NDArray[np.float32]
-    """(V', 3) unit vertex normals, angle-weighted within each smoothing group."""
+    """(V', 3) unit vertex normals, angle-weighted within each smoothing group
+    and blended across smooth cracks."""
     source_index: npt.NDArray[np.int64]
     """(V',) index of the input vertex each output vertex was copied from. Use
     it to carry per-vertex attributes (colors, UVs) over to the output."""
     feature_edges: npt.NDArray[np.int64]
-    """(K, 2) interior edges that were treated as sharp (crease angle,
-    user-listed, or non-manifold), as pairs of input vertex indices. Boundary
-    edges are not included."""
+    """(K, 2) edges that were treated as sharp (crease angle, user-listed, or
+    non-manifold) and open borders, as pairs of input vertex indices. An open
+    edge with crack partners is included only where one meets it at a sharp
+    angle (one edge of each sharp pair is listed); an open edge without crack
+    partners is a border of the surface and is always included."""
 
 
 def _union_pairs(n: int, u: np.ndarray, v: np.ndarray) -> np.ndarray:
@@ -60,6 +77,115 @@ def _union_pairs(n: int, u: np.ndarray, v: np.ndarray) -> np.ndarray:
             labels = jumped
 
 
+def _expand_ranges(
+    starts: np.ndarray, counts: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    """Flatten the ranges [starts[k], starts[k] + counts[k]).
+
+    Returns, per element, the range it came from and its value."""
+    owner = np.repeat(np.arange(len(counts), dtype=np.int64), counts)
+    first = np.cumsum(counts) - counts
+    values = np.repeat(starts - first, counts) + np.arange(
+        int(counts.sum()), dtype=np.int64
+    )
+    return owner, values
+
+
+def _crack_incidences(
+    a: np.ndarray, b: np.ndarray, tol: float
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Where open edges (a[k], b[k]) lie along other open edges.
+
+    Returns (i, end, j, s): end point `end` of edge i (0 for `a`, 1 for `b`)
+    lies within `tol` of edge j, at fraction `s` of its length, and edges i
+    and j are near-parallel and overlap over more than `tol`. The overlap test
+    leaves out consecutive edges of one border, which only touch at a vertex.
+    """
+    empty = np.zeros(0, dtype=np.int64)
+    d = b - a
+    length = np.linalg.norm(d, axis=1)
+    edges = np.nonzero(length > tol)[0]
+    if len(edges) < 2:
+        return empty, empty, empty, np.zeros(0)
+    u = np.zeros_like(d)
+    u[edges] = d[edges] / length[edges, None]
+
+    # Spatial hash of the edges, cut into chunks of at most `h`: a point within
+    # `tol` of an edge is within `cell` of one of its chunk midpoints, so the
+    # 27 cells around the point hold every candidate.
+    h = max(float(length[edges].mean()), tol)
+    n_chunks = np.ceil(length[edges] / h).astype(np.int64)
+    chunk_owner, chunk_k = _expand_ranges(np.zeros_like(n_chunks), n_chunks)
+    chunk_edge = edges[chunk_owner]
+    step = length[chunk_edge] / n_chunks[chunk_owner]
+    mids = a[chunk_edge] + u[chunk_edge] * ((chunk_k + 0.5) * step)[:, None]
+
+    lo_corner = np.minimum(a[edges].min(axis=0), b[edges].min(axis=0))
+    hi_corner = np.maximum(a[edges].max(axis=0), b[edges].max(axis=0))
+    # Cells are large enough for an int64 key, however small the edges.
+    cell = max(h / 2.0 + tol, float((hi_corner - lo_corner).max()) / 2e6)
+    origin = lo_corner - 2.0 * cell
+    dims = np.floor((hi_corner - origin) / cell).astype(np.int64) + 3
+
+    def keys_of(cells: np.ndarray) -> np.ndarray:
+        return (cells[:, 0] * dims[1] + cells[:, 1]) * dims[2] + cells[:, 2]
+
+    chunk_keys = keys_of(np.floor((mids - origin) / cell).astype(np.int64))
+    chunk_order = np.argsort(chunk_keys, kind="stable")
+    sorted_keys = chunk_keys[chunk_order]
+
+    query_points = np.concatenate([a[edges], b[edges]])
+    query_edge = np.concatenate([edges, edges])
+    query_end = np.repeat(np.array([0, 1], dtype=np.int64), len(edges))
+    query_cells = np.floor((query_points - origin) / cell).astype(np.int64)
+    offsets = np.stack(
+        np.meshgrid([-1, 0, 1], [-1, 0, 1], [-1, 0, 1], indexing="ij"), axis=-1
+    ).reshape(-1, 3)
+    neighbor_keys = keys_of(
+        (query_cells[:, None, :] + offsets[None, :, :]).reshape(-1, 3)
+    )
+    lo = np.searchsorted(sorted_keys, neighbor_keys, side="left")
+    hi = np.searchsorted(sorted_keys, neighbor_keys, side="right")
+    owner, found = _expand_ranges(lo, hi - lo)
+    q = owner // len(offsets)
+    j = chunk_edge[chunk_order[found]]
+    # A query sees an edge once per chunk in range; keep one.
+    unique = np.unique(q * len(a) + j)
+    q, j = unique // len(a), unique % len(a)
+    i = query_edge[q]
+
+    keep = (i != j) & (
+        np.abs(np.einsum("ij,ij->i", u[i], u[j])) >= np.cos(_CRACK_MAX_ANGLE)
+    )
+    q, i, j = q[keep], i[keep], j[keep]
+    rel = query_points[q] - a[j]
+    t = np.einsum("ij,ij->i", rel, u[j])
+    lateral = np.linalg.norm(rel - t[:, None] * u[j], axis=1)
+    ta = np.einsum("ij,ij->i", a[i] - a[j], u[j])
+    tb = np.einsum("ij,ij->i", b[i] - a[j], u[j])
+    overlap_lo = np.maximum(0.0, np.minimum(ta, tb))
+    overlap_hi = np.minimum(length[j], np.maximum(ta, tb))
+    # Edge i must stay within `tol` of edge j over the whole overlap, not just
+    # at the query point: edges that only meet at a shared vertex diverge.
+    # The offset is linear along i, so checking both overlap ends suffices.
+    span = tb - ta  # Nonzero: the edges are near-parallel and longer than tol.
+    gap = np.zeros_like(t)
+    for tau in (overlap_lo, overlap_hi):
+        on_i = a[i] + ((tau - ta) / span)[:, None] * (b[i] - a[i])
+        on_j = a[j] + tau[:, None] * u[j]
+        gap = np.maximum(gap, np.linalg.norm(on_i - on_j, axis=1))
+    keep = (
+        (t >= -tol)
+        & (t <= length[j] + tol)
+        & (lateral <= tol)
+        & (overlap_hi - overlap_lo > tol)
+        & (gap <= tol)
+    )
+    q, i, j, t = q[keep], i[keep], j[keep], t[keep]
+    s = np.clip(t / length[j], 0.0, 1.0)
+    return i, query_end[q], j, s
+
+
 def split_vertices_at_creases(
     vertices: np.ndarray,
     faces: np.ndarray,
@@ -68,6 +194,7 @@ def split_vertices_at_creases(
     *,
     preserve_vertex_identity: bool = False,
     weld_tolerance: float = 1e-6,
+    crack_tolerance: float | None = None,
 ) -> CreaseSplitResult:
     """Split vertices along sharp edges so smooth normals stop at creases.
 
@@ -83,10 +210,13 @@ def split_vertices_at_creases(
         preserve_vertex_identity: If True, distinct input vertices are never
             merged, even when they coincide and share a smoothing group (they
             still get the same normal). Use this to keep UV seams. If False,
-            coincident vertices in the same smoothing group are merged, which
-            is what an index-based normal recomputation needs.
+            coincident vertices in the same smoothing group are merged.
         weld_tolerance: Distance below which vertices are considered
             coincident when building connectivity.
+        crack_tolerance: Distance within which an open edge is considered to
+            run along another open edge (a crack or T-junction between
+            separately tessellated faces). None uses 1e-5 of the bounding-box
+            diagonal, at least `weld_tolerance`; 0 disables crack bridging.
     """
     vertices = np.asarray(vertices, dtype=np.float64)
     faces = np.asarray(faces, dtype=np.int64)
@@ -155,24 +285,77 @@ def split_vertices_at_creases(
     dots = np.einsum("ij,ij->i", face_normals[he_face[h1]], face_normals[he_face[h2]])
     sharp = dots < cos_threshold
 
+    user_keys: np.ndarray | None = None
     if sharp_edges is not None:
         sharp_edges = np.asarray(sharp_edges, dtype=np.int64).reshape(-1, 2)
         sw = weld[sharp_edges]
-        user_keys = np.minimum(sw[:, 0], sw[:, 1]) * num_welded + np.maximum(
+        keys = np.minimum(sw[:, 0], sw[:, 1]) * num_welded + np.maximum(
             sw[:, 0], sw[:, 1]
         )
-        sharp |= np.isin(he_key[h1], user_keys)
+        sharp |= np.isin(he_key[h1], keys)
+        user_keys = keys
+
+    # Open edges (a single half-edge) and their crack partners: incidence k
+    # says that end `crack_end[k]` of open half-edge `crack_he[k]` lies on
+    # open half-edge `crack_host[k]`, at fraction `crack_s[k]` along it.
+    open_he = order[run_starts[:-1][run_lengths == 1]]
+    welded_pos = vertices[weld_first]
+    open_a = welded_pos[he_va[open_he]]
+    open_b = welded_pos[he_vb[open_he]]
+    if crack_tolerance is None:
+        extent = np.ptp(vertices, axis=0) if len(vertices) > 0 else np.zeros(3)
+        crack_tolerance = max(
+            weld_tolerance, _CRACK_RELATIVE_TOLERANCE * float(np.linalg.norm(extent))
+        )
+    if crack_tolerance > 0 and len(open_he) > 1:
+        ci, crack_end, cj, crack_s = _crack_incidences(open_a, open_b, crack_tolerance)
+    else:
+        ci = cj = crack_end = np.zeros(0, dtype=np.int64)
+        crack_s = np.zeros(0)
+    crack_he = open_he[ci]
+    crack_host = open_he[cj]
+    crack_sharp = (
+        np.einsum(
+            "ij,ij->i",
+            face_normals[he_face[crack_he]],
+            face_normals[he_face[crack_host]],
+        )
+        < cos_threshold
+    )
+    if user_keys is not None:
+        crack_sharp |= np.isin(he_key[crack_he], user_keys) | np.isin(
+            he_key[crack_host], user_keys
+        )
+    crack_smooth = ~crack_sharp
+    crack_vertex = np.where(crack_end == 0, he_va[crack_he], he_vb[crack_he])
+    crack_corner = np.where(
+        crack_end == 0, he_corner_a[crack_he], he_corner_b[crack_he]
+    )
+    # A smooth crack partner sharing the vertex joins its fan, as an interior
+    # edge would. Elsewhere, its normal is blended in below.
+    at_host_a = crack_smooth & (crack_vertex == he_va[crack_host])
+    at_host_b = crack_smooth & ~at_host_a & (crack_vertex == he_vb[crack_host])
+    blend = crack_smooth & ~at_host_a & ~at_host_b
 
     # Join the corners on either side of each smooth edge. Half-edges of two
     # consistently-wound faces run in opposite directions.
     smooth = ~sharp
     s1, s2 = h1[smooth], h2[smooth]
     same_dir = he_va[s1] == he_va[s2]
-    join_u = np.concatenate([he_corner_a[s1], he_corner_b[s1]])
+    join_u = np.concatenate(
+        [
+            he_corner_a[s1],
+            he_corner_b[s1],
+            crack_corner[at_host_a],
+            crack_corner[at_host_b],
+        ]
+    )
     join_v = np.concatenate(
         [
             np.where(same_dir, he_corner_a[s2], he_corner_b[s2]),
             np.where(same_dir, he_corner_b[s2], he_corner_a[s2]),
+            he_corner_a[crack_host[at_host_a]],
+            he_corner_b[crack_host[at_host_b]],
         ]
     )
     group = _union_pairs(num_corners, join_u, join_v)
@@ -189,6 +372,27 @@ def split_vertices_at_creases(
         where=gn > 0,
     )
 
+    # Across a smooth crack, a vertex sees the other side's shading normal at
+    # its position: the interpolation of the host edge's end normals. Average
+    # the one-sided normal with it, so both sides shade alike along the seam.
+    # (One pass: iterating does not bring the sides closer, since each side
+    # interpolates linearly along its own, differently cut, chords.)
+    if np.any(blend):
+        host = crack_host[blend]
+        s = crack_s[blend][:, None]
+        across = (1.0 - s) * group_normals[group[he_corner_a[host]]] + (
+            s * group_normals[group[he_corner_b[host]]]
+        )
+        touched, target = np.unique(group[crack_corner[blend]], return_inverse=True)
+        target = target.reshape(-1)
+        across_sum = np.zeros((len(touched), 3))
+        np.add.at(across_sum, target, across)
+        count = np.bincount(target, minlength=len(touched)).astype(np.float64)
+        one_sided = group_normals[touched]
+        blended = one_sided + across_sum / count[:, None]
+        bn = np.linalg.norm(blended, axis=1, keepdims=True)
+        group_normals[touched] = np.divide(blended, bn, out=one_sided, where=bn > 0)
+
     # One output vertex per (vertex, smoothing group).
     corner_vertex = faces.reshape(-1)
     identity = corner_vertex if preserve_vertex_identity else weld[corner_vertex]
@@ -197,9 +401,24 @@ def split_vertices_at_creases(
     inverse = inverse.reshape(-1)
     source_index = corner_vertex[first]
 
-    # Feature edges: sharp manifold edges plus non-manifold edges.
+    # Feature edges: sharp manifold edges, non-manifold edges, open borders
+    # (open edges without crack partners), and one open edge per sharp crack
+    # pair. A pair's overlap lies within both edges, so the shorter one is
+    # enough to cover it.
     nonmanifold_starts = run_starts[:-1][run_lengths > 2]
-    feature_he = np.concatenate([h1[sharp], order[nonmanifold_starts]])
+    has_partner = np.zeros(len(open_he), dtype=bool)
+    has_partner[ci] = True
+    has_partner[cj] = True
+    open_length = np.linalg.norm(open_b - open_a, axis=1)
+    sharp_ci, sharp_cj = ci[crack_sharp], cj[crack_sharp]
+    crack_feature = np.unique(
+        open_he[
+            np.where(open_length[sharp_ci] <= open_length[sharp_cj], sharp_ci, sharp_cj)
+        ]
+    )
+    feature_he = np.concatenate(
+        [h1[sharp], order[nonmanifold_starts], open_he[~has_partner], crack_feature]
+    )
     feature_edges = weld_first[np.stack([he_va[feature_he], he_vb[feature_he]], axis=1)]
 
     return CreaseSplitResult(

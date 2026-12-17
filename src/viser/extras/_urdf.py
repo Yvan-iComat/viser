@@ -549,7 +549,9 @@ def extract_feature_edges(
     sharp_edges: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Extract feature edges: interior edges whose faces meet at more than
-    `angle_tolerance_deg`, plus `sharp_edges` and non-manifold edges.
+    `angle_tolerance_deg`, plus `sharp_edges`, non-manifold edges and open
+    borders. Cracks between separately tessellated faces count as interior
+    edges, so only sharp ones are drawn.
 
     Returns (E, 2) vertex index pairs and their (E, 2, 3) coordinates.
     """

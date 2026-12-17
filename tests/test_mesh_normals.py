@@ -91,13 +91,68 @@ def test_folded_sheet_beyond_90_degrees_is_sharp() -> None:
     faces = np.array([[0, 1, 2], [1, 0, 3]])
     out = split_vertices_at_creases(vertices, faces, np.deg2rad(30))
     assert out.vertices.shape == (6, 3)
-    assert out.feature_edges.shape == (1, 2)
+    # The fold, plus the four open border edges.
+    assert out.feature_edges.shape == (5, 2)
+    fold = {tuple(sorted(edge)) for edge in out.feature_edges.tolist()}
+    assert (0, 1) in fold
     # The nearly-flat hinge (normals 10 degrees apart) stays smooth.
     flat = vertices.copy()
     flat[3] = [0, np.cos(np.deg2rad(170)), np.sin(np.deg2rad(170))]
     assert split_vertices_at_creases(flat, faces, np.deg2rad(30)).vertices.shape == (
         4,
         3,
+    )
+
+
+def _cracked_hinge(angle_deg: float) -> tuple[np.ndarray, np.ndarray]:
+    """Two separately tessellated faces meeting along the x axis at a hinge:
+    a flat triangle with one edge (0,0,0)-(2,0,0), and a tilted pair of
+    triangles whose own edge is cut at (1,0,0), a T-junction."""
+    c, s = np.cos(np.deg2rad(angle_deg)), np.sin(np.deg2rad(angle_deg))
+    flat = np.array([[0.0, 0.0, 0.0], [1.0, -1.0, 0.0], [2.0, 0.0, 0.0]])
+    tilted = np.array([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [2.0, 0.0, 0.0], [1.0, c, s]])
+    vertices = np.concatenate([flat, tilted])
+    faces = np.array([[0, 1, 2], [3, 4, 6], [4, 5, 6]])
+    return vertices, faces
+
+
+def _crack_line_edges(vertices: np.ndarray, edges: np.ndarray) -> np.ndarray:
+    """Feature edges lying on the hinge line (the x axis), as sorted x ranges."""
+    ends = vertices[edges]
+    on_line = np.all(np.abs(ends[:, :, 1:]) < 1e-9, axis=(1, 2))
+    return np.sort(np.sort(ends[on_line, :, 0], axis=1), axis=0)
+
+
+def test_smooth_crack_is_bridged() -> None:
+    vertices, faces = _cracked_hinge(20.0)
+    out = split_vertices_at_creases(vertices, faces, np.deg2rad(30))
+    # The crack's shared end points join both sides' fans: 5 distinct positions.
+    assert out.vertices.shape == (5, 3)
+    # Only the outer border is drawn, not the crack.
+    assert len(_crack_line_edges(vertices, out.feature_edges)) == 0
+    assert len(out.feature_edges) == 4
+    # The T-junction vertex blends in the flat side's normal.
+    tee = np.nonzero(np.all(np.isclose(out.vertices, [1.0, 0.0, 0.0]), axis=1))[0]
+    assert len(tee) == 1
+    tilted_y = -np.sin(np.deg2rad(20.0))
+    assert tilted_y < out.normals[tee[0], 1] < -1e-3
+    # Without bridging, the crack is an open seam on both sides.
+    unbridged = split_vertices_at_creases(
+        vertices, faces, np.deg2rad(30), crack_tolerance=0.0
+    )
+    assert unbridged.vertices.shape == (7, 3)
+    assert len(_crack_line_edges(vertices, unbridged.feature_edges)) == 3
+    tee = np.nonzero(np.all(np.isclose(unbridged.vertices, [1.0, 0.0, 0.0]), axis=1))[0]
+    assert np.isclose(unbridged.normals[tee[0], 1], tilted_y)
+
+
+def test_sharp_crack_is_a_feature_edge() -> None:
+    vertices, faces = _cracked_hinge(90.0)
+    out = split_vertices_at_creases(vertices, faces, np.deg2rad(30))
+    assert out.vertices.shape == (7, 3)
+    # One side of the crack is listed: the two short edges cover it.
+    assert np.allclose(
+        _crack_line_edges(vertices, out.feature_edges), [[0.0, 1.0], [1.0, 2.0]]
     )
 
 
@@ -137,5 +192,9 @@ def test_add_mesh_trimesh_exports_split_normals() -> None:
         assert isinstance(loaded, trimesh.Trimesh)
         assert len(loaded.vertices) == 24
         assert np.allclose(np.abs(loaded.vertex_normals).max(axis=1), 1.0)
+        # The client keeps these normals instead of recomputing them.
+        assert handle.preserve_normals
+        plain = server.scene.add_mesh_trimesh("/plain", box, smooth_shading=True)
+        assert not plain.preserve_normals
     finally:
         server.stop()
