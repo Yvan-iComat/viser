@@ -584,6 +584,9 @@ class GlbProps:
     opacity regardless of lighting conditions. """
     smooth_shading: bool
     """Whether to use smooth shading (averaged vertex normals) on the client. """
+    preserve_normals: bool
+    """Whether to keep the vertex normals stored in the GLB. If False, the
+    client merges coincident vertices and recomputes the normals. """
     scale: Union[float, Tuple[float, float, float]]
     """A scale for resizing the GLB asset. A single float for uniform scaling
     or a tuple of (x, y, z) for per-axis scaling."""

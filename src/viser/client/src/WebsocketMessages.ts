@@ -39,6 +39,7 @@ export interface GlbMessage {
     cast_shadow: boolean;
     receive_shadow: boolean | number;
     smooth_shading: boolean;
+    preserve_normals: boolean;
     scale: number | [number, number, number];
   };
 }
@@ -2860,6 +2861,10 @@ export const SceneNodePropsSchema: {
       tsType: "(boolean | number)",
     },
     smooth_shading: {
+      kind: "boolean",
+      tsType: "boolean",
+    },
+    preserve_normals: {
       kind: "boolean",
       tsType: "boolean",
     },

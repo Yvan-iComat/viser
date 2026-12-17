@@ -1086,6 +1086,7 @@ class SceneApi:
         cast_shadow: bool = True,
         receive_shadow: bool | float = True,
         smooth_shading: bool = False,
+        preserve_normals: bool = False,
     ) -> GlbHandle:
         """Add a general 3D asset via binary glTF (GLB).
 
@@ -1109,6 +1110,11 @@ class SceneApi:
                 receives shadows normally. If False, no shadows. If a float
                 (0-1), shadows are rendered with a fixed opacity regardless of
                 lighting conditions.
+            smooth_shading: Whether to shade with interpolated vertex normals
+                rather than one normal per face.
+            preserve_normals: Use the vertex normals stored in the GLB as-is.
+                By default, the client merges coincident vertices and
+                recomputes the normals from the faces.
 
         Returns:
             Handle for manipulating scene node.
@@ -1120,6 +1126,7 @@ class SceneApi:
                 cast_shadow=cast_shadow,
                 receive_shadow=receive_shadow,
                 smooth_shading=smooth_shading,
+                preserve_normals=preserve_normals,
                 scale=scale,
             ),
         )
@@ -2501,11 +2508,15 @@ class SceneApi:
                 (0-1), shadows are rendered with a fixed opacity regardless of
                 lighting conditions.
             smooth_shading: Whether to use smooth shading (averaged vertex normals).
-                If True, normals are excluded from export and recalculated on client.
+                If True, normals are excluded from export and recalculated on
+                client, unless `crease_angle` or `sharp_edges` is set: then the
+                crease-aware normals are computed here and used as-is.
                 If False, flat shading is used (one normal per face).
             crease_angle: With smooth_shading, edges whose adjacent faces meet
                 at more than this angle (radians) stay sharp: normals are only
                 averaged across smoother edges. None averages across all edges.
+                Cracks between separately tessellated faces (as in many CAD
+                exports) are bridged: normals are blended across smooth ones.
             sharp_edges: With smooth_shading, optional (E, 2) array of
                 `mesh.vertices` index pairs whose edges always stay sharp.
 
@@ -2514,10 +2525,14 @@ class SceneApi:
         """
 
         include_normals = not smooth_shading
+        preserve_normals = False
         if smooth_shading and (crease_angle is not None or sharp_edges is not None):
             mesh = _split_trimesh_at_creases(mesh, crease_angle, sharp_edges)
-            # Normals keep the client's vertex merge from re-welding the split.
+            # The split normals are blended across cracks between separately
+            # tessellated faces, which the faces alone cannot reproduce: the
+            # client must use them as they are.
             include_normals = True
+            preserve_normals = True
 
         with io.BytesIO() as data_buffer:
             mesh.export(data_buffer, file_type="glb", include_normals=include_normals)
@@ -2532,6 +2547,7 @@ class SceneApi:
                 cast_shadow=cast_shadow,
                 receive_shadow=receive_shadow,
                 smooth_shading=smooth_shading,
+                preserve_normals=preserve_normals,
             )
 
     @deprecated_positional_shim
