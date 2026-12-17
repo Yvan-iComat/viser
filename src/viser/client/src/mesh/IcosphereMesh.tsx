@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { ViserStandardMeshMaterial, ShadowMesh } from "./MeshUtils";
 import { IcosphereMessage } from "../WebsocketMessages";
 import { OutlinesIfHovered } from "../OutlinesIfHovered";
+import { TechnicalEdges } from "../TechnicalEdges";
 import { normalizeScale } from "../utils/normalizeScale";
 
 // Cache icosphere geometries based on # of subdivisions. In theory this cache
@@ -55,6 +56,7 @@ export const IcosphereMesh = React.forwardRef<
       >
         <ViserStandardMeshMaterial {...message.props} />
         <OutlinesIfHovered />
+        <TechnicalEdges geometry={geometry} />
       </mesh>
       <ShadowMesh opacity={shadowOpacity} geometry={geometry} scale={scale} />
       {children}

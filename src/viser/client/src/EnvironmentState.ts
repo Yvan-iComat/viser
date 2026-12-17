@@ -1,8 +1,13 @@
 import React from "react";
 import { createStore } from "./store";
-import { EnvironmentMapMessage, FogMessage } from "./WebsocketMessages";
+import {
+  EnvironmentMapMessage,
+  FogMessage,
+  TechnicalRenderMessage,
+} from "./WebsocketMessages";
 
 export type EnvironmentState = {
+  technicalRender: TechnicalRenderMessage;
   enableDefaultLights: boolean;
   enableDefaultLightsShadows: boolean;
   environmentMap: EnvironmentMapMessage;
@@ -32,6 +37,20 @@ export function defaultEnvironmentState(): EnvironmentState {
       far: 50.0,
       color: [255, 255, 255],
       enabled: false,
+    },
+    technicalRender: {
+      type: "TechnicalRenderMessage",
+      edges: false,
+      silhouettes: false,
+      edge_color: [0, 0, 0],
+      edge_width: 1.5,
+      crease_angle: Math.PI / 6,
+      surface_color: null,
+      ground_shadow: false,
+      ground_shadow_opacity: 0.25,
+      ambient_occlusion: false,
+      ao_radius: 0.25,
+      ao_intensity: 1.0,
     },
   };
 }

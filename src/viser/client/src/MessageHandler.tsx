@@ -517,6 +517,12 @@ function useMessageHandler() {
         return;
       }
 
+      // Configure the technical render (edges, ground shadow, AO).
+      case "TechnicalRenderMessage": {
+        viewer.useEnvironment.set({ technicalRender: message });
+        return;
+      }
+
       // Disable/enable default lighting.
       case "EnableLightsMessage": {
         viewer.useEnvironment.set({

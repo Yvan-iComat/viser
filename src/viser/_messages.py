@@ -944,6 +944,24 @@ class EnableLightsMessage(Message, include_in_scene_serialization=True):
 
 
 @dataclasses.dataclass
+class TechnicalRenderMessage(Message, include_in_scene_serialization=True):
+    """Technical (CAD-like) render: mesh edges and silhouettes drawn as lines,
+    ground shadow, ambient occlusion."""
+
+    edges: bool
+    silhouettes: bool
+    edge_color: Tuple[int, int, int]
+    edge_width: float
+    crease_angle: float
+    surface_color: Optional[Tuple[int, int, int]]
+    ground_shadow: bool
+    ground_shadow_opacity: float
+    ambient_occlusion: bool
+    ao_radius: float
+    ao_intensity: float
+
+
+@dataclasses.dataclass
 class MeshMessage(_CreateSceneNodeMessage):
     """Mesh message.
 

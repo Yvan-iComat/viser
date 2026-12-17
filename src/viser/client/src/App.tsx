@@ -10,6 +10,7 @@ import { PerformanceMonitor, Stats } from "@react-three/drei";
 import { HDRJPGEnvironment } from "./HDRJPGEnvironment";
 import * as THREE from "three";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
+import { TechnicalRender } from "./TechnicalRender";
 import React, { useEffect, useMemo } from "react";
 import { ViewerMutable } from "./ViewerContext";
 import { InteractionController } from "./pointer/interactionController";
@@ -806,6 +807,7 @@ function ViewerCanvas({ children }: { children: React.ReactNode }) {
         </SplatRenderContext>
         <DefaultLights />
         <SceneFog />
+        <TechnicalRender />
       </>
     ),
     [children, memoizedCameraControls],

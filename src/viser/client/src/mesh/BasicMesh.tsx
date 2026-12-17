@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { ViserStandardMeshMaterial, ShadowMesh } from "./MeshUtils";
 import { MeshMessage } from "../WebsocketMessages";
 import { OutlinesIfHovered } from "../OutlinesIfHovered";
+import { TechnicalEdges } from "../TechnicalEdges";
 import { normalizeScale } from "../utils/normalizeScale";
 import {
   syncBufferGeometry,
@@ -33,7 +34,11 @@ export const BasicMesh = React.forwardRef<
   // Linear-space copy of the sRGB vertex colors, held across updates so that a
   // streaming recolor reuses one buffer instead of allocating per update.
   const linearColorsRef = React.useRef<Float32Array | null>(null);
+  // Counts the in-place updates of the geometry, for what is derived from it
+  // (technical render edges).
+  const geometryRevision = React.useRef(0);
   React.useMemo(() => {
+    geometryRevision.current++;
     // Vertices and faces arrive as Float32Array / Uint32Array views.
     const attributes: Record<string, AttributeSpec> = {
       position: { array: message.props.vertices, itemSize: 3 },
@@ -103,6 +108,10 @@ export const BasicMesh = React.forwardRef<
             geometry.attributes.position.count < 1024 &&
             geometry.boundingSphere!.radius > 0.1
           }
+        />
+        <TechnicalEdges
+          geometry={geometry}
+          revision={geometryRevision.current}
         />
       </mesh>
       <ShadowMesh

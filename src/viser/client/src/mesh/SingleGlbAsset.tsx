@@ -6,6 +6,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { HoverableContext } from "../HoverContext";
 import { OutlinesMaterial } from "../OutlinesMaterial";
 import { normalizeScale } from "../utils/normalizeScale";
+import { TechnicalEdges } from "../TechnicalEdges";
+import { useTechnicalSurfaceColor } from "../utils/technicalSurface";
 
 /**
  * Component for rendering a single GLB model
@@ -67,6 +69,34 @@ export const SingleGlbAsset = React.forwardRef<
   // ones it instantiates from JSX), so free it explicitly when it's replaced
   // (contextSize change) or on unmount -- matching BatchedMeshHoverOutlines.
   React.useEffect(() => () => outlineMaterial.dispose(), [outlineMaterial]);
+  // Technical render: plain unlit surfaces in place of the GLB materials.
+  const technicalColor = useTechnicalSurfaceColor();
+  React.useEffect(() => {
+    if (technicalColor === null || meshes.length === 0) return;
+    const color = new THREE.Color().setRGB(
+      technicalColor[0] / 255,
+      technicalColor[1] / 255,
+      technicalColor[2] / 255,
+      THREE.SRGBColorSpace,
+    );
+    const originals = meshes.map((mesh) => mesh.material);
+    const replacements = meshes.map((mesh) => {
+      const original = Array.isArray(mesh.material)
+        ? mesh.material[0]
+        : mesh.material;
+      return new THREE.MeshBasicMaterial({
+        color,
+        toneMapped: false,
+        side: original?.side ?? THREE.FrontSide,
+      });
+    });
+    meshes.forEach((mesh, i) => (mesh.material = replacements[i]));
+    return () => {
+      meshes.forEach((mesh, i) => (mesh.material = originals[i]));
+      replacements.forEach((material) => material.dispose());
+    };
+  }, [meshes, technicalColor]);
+
   const outlineRef = React.useRef<THREE.Group>(null);
   const hoverContext = React.useContext(HoverableContext)!;
   useFrame(() => {
@@ -108,6 +138,18 @@ export const SingleGlbAsset = React.forwardRef<
           ))}
         </group>
       ) : null}
+      <group scale={normalizeScale(message.props.scale)}>
+        {meshes.map((mesh, i) =>
+          (mesh as THREE.SkinnedMesh).isSkinnedMesh === true ? null : (
+            <TechnicalEdges
+              key={`edges-${i}`}
+              geometry={mesh.geometry}
+              matrix={meshMatrices[i]}
+              matrixAutoUpdate={false}
+            />
+          ),
+        )}
+      </group>
       {clickable ? (
         <group
           ref={outlineRef}

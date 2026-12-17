@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { ViserStandardMeshMaterial, ShadowMesh } from "./MeshUtils";
 import { CylinderMessage } from "../WebsocketMessages";
 import { OutlinesIfHovered } from "../OutlinesIfHovered";
+import { TechnicalEdges } from "../TechnicalEdges";
 import { normalizeScale } from "../utils/normalizeScale";
 
 // Cache cylinder geometries based on # of radial segments.
@@ -59,6 +60,7 @@ export const CylinderMesh = React.forwardRef<
       >
         <ViserStandardMeshMaterial {...message.props} />
         <OutlinesIfHovered enableCreaseAngle />
+        <TechnicalEdges geometry={geometry} />
       </mesh>
       <ShadowMesh
         opacity={shadowOpacity}

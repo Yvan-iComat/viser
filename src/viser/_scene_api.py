@@ -1057,6 +1057,70 @@ class SceneApi:
             _messages.EnableLightsMessage(enabled, cast_shadow)
         )
 
+    def configure_technical_render(
+        self,
+        edges: bool = True,
+        silhouettes: bool = True,
+        edge_color: tuple[int, int, int] = (0, 0, 0),
+        edge_width: float = 1.5,
+        crease_angle: float = float(np.deg2rad(30.0)),
+        surface_color: tuple[int, int, int] | None = None,
+        ground_shadow: bool = False,
+        ground_shadow_opacity: float = 0.25,
+        ambient_occlusion: bool = False,
+        ao_radius: float = 0.25,
+        ao_intensity: float = 1.0,
+    ) -> None:
+        """Configure a technical (CAD-like) render of the scene.
+
+        Mesh edges are drawn as crisp lines computed from the mesh geometry:
+        creases, open borders, and view-dependent silhouettes of curved
+        surfaces. Combine with white matte meshes and a white background for a
+        drawing-like look.
+
+        Edges are drawn for meshes, boxes, cylinders, icospheres and GLB
+        assets; batched/instanced and skinned meshes are not covered.
+
+        Args:
+            edges: Draw creases and open borders of the meshes.
+            silhouettes: Also draw the outline of smooth curved surfaces, where
+                they turn away from the camera. Needs `edges`.
+            edge_color: RGB color of the lines.
+            edge_width: Width of the lines, in screen pixels.
+            crease_angle: Edges whose adjacent faces meet at more than this
+                angle (radians) are drawn as creases.
+            surface_color: If set, mesh surfaces are drawn unlit in this plain
+                RGB color instead of with their own material and the scene
+                lighting: `(255, 255, 255)` gives the pure white faces of a
+                technical drawing. The shading then comes from the ambient
+                occlusion alone. Batched meshes keep their material.
+            ground_shadow: Receive the default light's shadow on an invisible
+                floor below the scene. Needs shadows enabled in
+                :meth:`configure_default_lights`.
+            ground_shadow_opacity: Darkness of the ground shadow.
+            ambient_occlusion: Darken creases, cavities and the surroundings
+                of the contact with an invisible floor below the scene
+                (screen-space AO), as a soft shading. Only drawn while the
+                camera is at rest, so that navigation stays fluid.
+            ao_radius: AO sampling radius, in scene units.
+            ao_intensity: AO strength, 0 for none, 1 for the default.
+        """
+        self._websock_interface.queue_message(
+            _messages.TechnicalRenderMessage(
+                edges=edges,
+                silhouettes=silhouettes,
+                edge_color=edge_color,
+                edge_width=edge_width,
+                crease_angle=crease_angle,
+                surface_color=surface_color,
+                ground_shadow=ground_shadow,
+                ground_shadow_opacity=ground_shadow_opacity,
+                ambient_occlusion=ambient_occlusion,
+                ao_radius=ao_radius,
+                ao_intensity=ao_intensity,
+            )
+        )
+
     if not TYPE_CHECKING:
 
         def enable_default_lights(self, *args, **kwargs) -> None:

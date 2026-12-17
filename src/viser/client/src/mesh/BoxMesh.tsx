@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { ViserStandardMeshMaterial, ShadowMesh } from "./MeshUtils";
 import { BoxMessage } from "../WebsocketMessages";
 import { OutlinesIfHovered } from "../OutlinesIfHovered";
+import { TechnicalEdges } from "../TechnicalEdges";
 import { normalizeScale } from "../utils/normalizeScale";
 
 let boxGeometry: THREE.BoxGeometry | null = null;
@@ -46,6 +47,7 @@ export const BoxMesh = React.forwardRef<
       >
         <ViserStandardMeshMaterial {...message.props} />
         <OutlinesIfHovered enableCreaseAngle />
+        <TechnicalEdges geometry={boxGeometry} />
       </mesh>
       <ShadowMesh
         opacity={shadowOpacity}

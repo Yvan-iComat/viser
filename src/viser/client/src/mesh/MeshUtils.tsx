@@ -9,6 +9,8 @@ import {
 } from "./meshMaterialUtils";
 import type { StandardMaterialProps } from "./meshMaterialUtils";
 
+import { useTechnicalSurfaceColor } from "../utils/technicalSurface";
+
 export type { StandardMaterialProps } from "./meshMaterialUtils";
 
 /**
@@ -33,6 +35,22 @@ export function ViserStandardMeshMaterial(props: StandardMaterialProps) {
   // (vertexColors toggles the USE_COLOR define) or re-sort render passes for
   // transparent changes.
   const materialKey = `${transparent}-${props.flat_shading}-${side}-${props.wireframe}-${vertexColors}`;
+
+  // Technical render: plain unlit surfaces, whatever the material.
+  const technicalColor = useTechnicalSurfaceColor();
+  if (technicalColor !== null) {
+    return (
+      <meshBasicMaterial
+        key={`technical-${transparent}-${side}-${props.wireframe}`}
+        color={rgbToInt(technicalColor)}
+        toneMapped={false}
+        wireframe={props.wireframe}
+        transparent={transparent}
+        opacity={opacity}
+        side={side}
+      />
+    );
+  }
 
   if (props.material === "standard" || props.wireframe) {
     return (

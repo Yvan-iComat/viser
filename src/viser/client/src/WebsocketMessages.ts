@@ -1580,6 +1580,25 @@ export interface EnableLightsMessage {
   enabled: boolean;
   cast_shadow: boolean;
 }
+/** Technical (CAD-like) render: mesh edges and silhouettes drawn as lines,
+ * ground shadow, ambient occlusion.
+ *
+ * (automatically generated)
+ */
+export interface TechnicalRenderMessage {
+  type: "TechnicalRenderMessage";
+  edges: boolean;
+  silhouettes: boolean;
+  edge_color: [number, number, number];
+  edge_width: number;
+  crease_angle: number;
+  surface_color: [number, number, number] | null;
+  ground_shadow: boolean;
+  ground_shadow_opacity: number;
+  ambient_occlusion: boolean;
+  ao_radius: number;
+  ao_intensity: number;
+}
 /** Server -> client message to set a skinned mesh bone's orientation.
  *
  * As with all other messages, transforms take the `T_parent_local` convention.
@@ -2583,6 +2602,7 @@ export type Message =
   | FogMessage
   | EnvironmentMapMessage
   | EnableLightsMessage
+  | TechnicalRenderMessage
   | SetBoneOrientationMessage
   | SetBonePositionMessage
   | SetCameraPositionMessage
