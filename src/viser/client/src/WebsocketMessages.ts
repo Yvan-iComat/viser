@@ -283,6 +283,7 @@ export interface MeshMessage {
     faces: Uint32Array;
     color: [number, number, number];
     vertex_colors: Uint8Array<ArrayBuffer> | null;
+    vertex_normals: Float32Array | null;
     wireframe: boolean;
     opacity: number | null;
     flat_shading: boolean;
@@ -376,6 +377,7 @@ export interface SkinnedMeshMessage {
     faces: Uint32Array;
     color: [number, number, number];
     vertex_colors: Uint8Array<ArrayBuffer> | null;
+    vertex_normals: Float32Array | null;
     wireframe: boolean;
     opacity: number | null;
     flat_shading: boolean;
@@ -3229,6 +3231,10 @@ export const SceneNodePropsSchema: {
       kind: "default",
       tsType: "(Uint8Array<ArrayBuffer> | null)",
     },
+    vertex_normals: {
+      kind: "default",
+      tsType: "(Float32Array | null)",
+    },
     wireframe: {
       kind: "boolean",
       tsType: "boolean",
@@ -3424,6 +3430,10 @@ export const SceneNodePropsSchema: {
     vertex_colors: {
       kind: "default",
       tsType: "(Uint8Array<ArrayBuffer> | null)",
+    },
+    vertex_normals: {
+      kind: "default",
+      tsType: "(Float32Array | null)",
     },
     wireframe: {
       kind: "boolean",

@@ -14,6 +14,9 @@ seam do not coincide (T-junctions, cracks) and the seam is an open boundary in
 the mesh topology. Open edges are therefore paired with the open edges that
 run along them ("crack partners") and treated as interior edges for the crease
 test: a sharp pair is a feature edge, a smooth pair carries normals across.
+Degenerate faces (collapsed by the weld, or slivers thinner than the crack
+tolerance) have no meaningful normal: they are skipped, and the faces on
+either side of them meet across a crack.
 
 Where a crack partner shares a vertex, the split topology encodes the result.
 Elsewhere, the normals blended across the crack cannot be expressed in the
@@ -89,6 +92,61 @@ def _expand_ranges(
         int(counts.sum()), dtype=np.int64
     )
     return owner, values
+
+
+def _weld_vertices(vertices: np.ndarray, tol: float) -> tuple[np.ndarray, np.ndarray]:
+    """Merge vertices closer than `tol`, chaining through close neighbors.
+
+    Returns (first, inverse): `inverse[k]` labels the welded vertex of input
+    vertex k, and `first[w]` is an input vertex of welded vertex w.
+
+    A distance test, unlike rounding to a grid, never separates two nearby
+    points that straddle a grid line."""
+    # Exact duplicates first: they are most of a triangle soup.
+    _, first, inverse = np.unique(
+        vertices, axis=0, return_index=True, return_inverse=True
+    )
+    inverse = inverse.reshape(-1)
+    if tol <= 0 or len(first) < 2:
+        return first, inverse
+    points = vertices[first]
+
+    # Grid of cells twice the tolerance wide: a point's neighbors within `tol`
+    # lie in at most 2 cells per axis, found from the cells of p - tol and
+    # p + tol. Cell coordinates are hashed into one key; a hash collision only
+    # adds candidates, which the distance test then rejects.
+    cell = 2.0 * tol
+    origin = points.min(axis=0) - cell
+    primes = np.array(
+        [0x9E3779B97F4A7C15, 0xC2B2AE3D27D4EB4F, 0x165667B19E3779F9],
+        dtype=np.uint64,
+    )
+
+    def keys_of(cells: np.ndarray) -> np.ndarray:
+        hashed = cells.astype(np.uint64) * primes
+        return hashed[..., 0] ^ hashed[..., 1] ^ hashed[..., 2]
+
+    own_keys = keys_of(np.floor((points - origin) / cell).astype(np.int64))
+    key_order = np.argsort(own_keys, kind="stable")
+    sorted_keys = own_keys[key_order]
+    lo_cells = np.floor((points - tol - origin) / cell).astype(np.int64)
+    hi_cells = np.floor((points + tol - origin) / cell).astype(np.int64)
+    corners = np.array(np.meshgrid([0, 1], [0, 1], [0, 1], indexing="ij"))
+    corners = corners.reshape(3, -1).T  # (8, 3): pick lo or hi per axis.
+    query_cells = np.where(corners[None] == 0, lo_cells[:, None], hi_cells[:, None])
+    query_keys = keys_of(query_cells).reshape(-1)
+    lo = np.searchsorted(sorted_keys, query_keys, side="left")
+    hi = np.searchsorted(sorted_keys, query_keys, side="right")
+    owner, found = _expand_ranges(lo, hi - lo)
+    i = owner // len(corners)
+    j = key_order[found]
+    keep = i < j  # Each pair once (both see each other), and not itself.
+    i, j = i[keep], j[keep]
+    close = np.linalg.norm(points[i] - points[j], axis=1) <= tol
+    labels = _union_pairs(len(points), i[close], j[close])
+    roots, root_inverse = np.unique(labels, return_inverse=True)
+    # A component's root is its smallest member, an index into `points`.
+    return first[roots], root_inverse.reshape(-1)[inverse]
 
 
 def _crack_incidences(
@@ -225,14 +283,15 @@ def split_vertices_at_creases(
     num_faces = faces.shape[0]
     num_corners = 3 * num_faces
 
-    # Weld coincident positions so connectivity ignores per-face duplicates.
-    quantized = np.round(vertices / weld_tolerance).astype(np.int64)
-    _, weld_first, weld = np.unique(
-        quantized, axis=0, return_index=True, return_inverse=True
-    )
-    weld = weld.reshape(-1)
+    # Weld nearby positions so connectivity ignores per-face duplicates.
+    weld_first, weld = _weld_vertices(vertices, weld_tolerance)
     num_welded = weld_first.shape[0]
     faces_welded = weld[faces]
+    if crack_tolerance is None:
+        extent = np.ptp(vertices, axis=0) if len(vertices) > 0 else np.zeros(3)
+        crack_tolerance = max(
+            weld_tolerance, _CRACK_RELATIVE_TOLERANCE * float(np.linalg.norm(extent))
+        )
 
     # Unit face normals and per-corner interior angles (normal weights).
     tri = vertices[faces]
@@ -241,6 +300,21 @@ def split_vertices_at_creases(
     face_normals = np.divide(
         face_normals, norm, out=np.zeros_like(face_normals), where=norm > 0
     )
+
+    # Degenerate faces: collapsed by the weld, or slivers thinner than the
+    # crack tolerance (e.g. fillers of a T-junction). Their normals are noise,
+    # so they carry no normal weight, and they are left out of the edge
+    # topology: an edge they share is neither forced sharp nor non-manifold.
+    # The neighbors they separated face each other across a crack instead.
+    longest = np.max(np.linalg.norm(tri - tri[:, [1, 2, 0]], axis=2), axis=1)
+    height = np.divide(norm[:, 0], longest, out=np.zeros(num_faces), where=longest > 0)
+    degenerate = (
+        (faces_welded[:, 0] == faces_welded[:, 1])
+        | (faces_welded[:, 1] == faces_welded[:, 2])
+        | (faces_welded[:, 2] == faces_welded[:, 0])
+        | (height <= (crack_tolerance if crack_tolerance > 0 else weld_tolerance))
+    )
+
     corner_angles = np.empty((num_faces, 3))
     for k in range(3):
         a = tri[:, (k + 1) % 3] - tri[:, k]
@@ -255,6 +329,7 @@ def split_vertices_at_creases(
             where=denom > 0,
         )
         corner_angles[:, k] = np.arccos(np.clip(cos, -1.0, 1.0))
+    corner_angles[degenerate] = 0.0
 
     # Half-edges: half-edge 3f+k runs from corner k to corner (k+1)%3 of face f.
     corner_ids = np.arange(num_corners, dtype=np.int64).reshape(num_faces, 3)
@@ -267,8 +342,8 @@ def split_vertices_at_creases(
     hi = np.maximum(he_va, he_vb)
     he_key = lo * num_welded + hi
 
-    # Drop half-edges of degenerate (collapsed-edge) triangles.
-    valid = lo != hi
+    # Drop half-edges of degenerate triangles.
+    valid = ~degenerate[he_face]
     he_ids = np.nonzero(valid)[0]
     order = he_ids[np.argsort(he_key[he_ids], kind="stable")]
     sorted_keys = he_key[order]
@@ -302,11 +377,6 @@ def split_vertices_at_creases(
     welded_pos = vertices[weld_first]
     open_a = welded_pos[he_va[open_he]]
     open_b = welded_pos[he_vb[open_he]]
-    if crack_tolerance is None:
-        extent = np.ptp(vertices, axis=0) if len(vertices) > 0 else np.zeros(3)
-        crack_tolerance = max(
-            weld_tolerance, _CRACK_RELATIVE_TOLERANCE * float(np.linalg.norm(extent))
-        )
     if crack_tolerance > 0 and len(open_he) > 1:
         ci, crack_end, cj, crack_s = _crack_incidences(open_a, open_b, crack_tolerance)
     else:
@@ -342,12 +412,24 @@ def split_vertices_at_creases(
     smooth = ~sharp
     s1, s2 = h1[smooth], h2[smooth]
     same_dir = he_va[s1] == he_va[s2]
+    # A degenerate face's corners take any smoothing group of their vertex, so
+    # they add no vertex of their own. (The face is invisible: whichever group
+    # it shades with does not show.)
+    corner_welded = faces_welded.reshape(-1)
+    corner_degenerate = np.repeat(degenerate, 3)
+    host_corner = np.full(num_welded, num_corners, dtype=np.int64)
+    sound = np.nonzero(~corner_degenerate)[0]
+    np.minimum.at(host_corner, corner_welded[sound], sound)
+    loose = np.nonzero(corner_degenerate)[0]
+    loose_host = host_corner[corner_welded[loose]]
+    hosted = loose_host < num_corners
     join_u = np.concatenate(
         [
             he_corner_a[s1],
             he_corner_b[s1],
             crack_corner[at_host_a],
             crack_corner[at_host_b],
+            loose[hosted],
         ]
     )
     join_v = np.concatenate(
@@ -356,6 +438,7 @@ def split_vertices_at_creases(
             np.where(same_dir, he_corner_b[s2], he_corner_a[s2]),
             he_corner_a[crack_host[at_host_a]],
             he_corner_b[crack_host[at_host_b]],
+            loose_host[hosted],
         ]
     )
     group = _union_pairs(num_corners, join_u, join_v)
@@ -365,6 +448,12 @@ def split_vertices_at_creases(
     group_normals = np.zeros((num_corners, 3))
     np.add.at(group_normals, group, weighted)
     gn = np.linalg.norm(group_normals, axis=1, keepdims=True)
+    if np.any(gn[group] == 0):
+        # Groups of degenerate faces only: fall back to their raw normals.
+        fallback = np.zeros((num_corners, 3))
+        np.add.at(fallback, group, np.repeat(face_normals, 3, axis=0))
+        group_normals = np.where(gn > 0, group_normals, fallback)
+        gn = np.linalg.norm(group_normals, axis=1, keepdims=True)
     group_normals = np.divide(
         group_normals,
         gn,

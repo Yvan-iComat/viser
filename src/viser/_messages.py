@@ -1010,6 +1010,20 @@ def _assert_vertex_colors_shape(
     assert vertex_colors.dtype == np.uint8
 
 
+def _assert_vertex_normals_shape(
+    vertices: npt.NDArray[np.float32],
+    vertex_normals: Optional[npt.NDArray[np.float32]],
+) -> None:
+    """Shape/dtype check for the optional per-vertex normal attribute."""
+    if vertex_normals is None:
+        return
+    assert vertex_normals.shape == (vertices.shape[0], 3), (
+        "Shape of vertex_normals should be (V, 3), matching vertices; got "
+        f"{vertex_normals.shape} for {vertices.shape[0]} vertices."
+    )
+    assert vertex_normals.dtype == np.float32
+
+
 @dataclasses.dataclass
 class MeshProps:
     vertices: npt.NDArray[np.float32]
@@ -1026,6 +1040,11 @@ class MeshProps:
     gradients when adjacent faces share vertices. Values are interpreted as
     sRGB (same convention as `color`) and converted to linear on the client.
     When set, `color` is ignored. None means use the uniform `color`. """
+    vertex_normals: Optional[npt.NDArray[np.float32]]
+    """Optional per-vertex unit normals, shape (V, 3), used for smooth shading
+    as-is. None means the client computes them from the faces. Normals that
+    no longer match the vertex count are ignored; when moving vertices,
+    update or clear these too. """
     wireframe: bool
     """Boolean indicating if the mesh should be rendered as a wireframe.
     """
@@ -1052,6 +1071,7 @@ class MeshProps:
         assert self.vertices.shape[-1] == 3
         assert self.faces.shape[-1] == 3
         _assert_vertex_colors_shape(self.vertices, self.vertex_colors)
+        _assert_vertex_normals_shape(self.vertices, self.vertex_normals)
 
 
 @dataclasses.dataclass
@@ -1185,6 +1205,7 @@ class SkinnedMeshProps(MeshProps):
             == (self.vertices.shape[0], 4)
         )
         _assert_vertex_colors_shape(self.vertices, self.vertex_colors)
+        _assert_vertex_normals_shape(self.vertices, self.vertex_normals)
 
 
 @dataclasses.dataclass

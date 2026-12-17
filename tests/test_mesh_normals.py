@@ -156,6 +156,74 @@ def test_sharp_crack_is_a_feature_edge() -> None:
     )
 
 
+def _edge_set(vertices: np.ndarray, edges: np.ndarray) -> set:
+    """Edges as unordered pairs of end point positions, rounded to 1e-5."""
+    ends = np.round(np.asarray(vertices, dtype=np.float64)[edges], 5) + 0.0
+    return {frozenset(map(tuple, pair.tolist())) for pair in ends}
+
+
+def _loop(*points: list[float]) -> set:
+    """Edges of the closed polygon through `points`."""
+    return {
+        frozenset([tuple(map(float, a)), tuple(map(float, b))])
+        for a, b in zip(points, points[1:] + points[:1])
+    }
+
+
+_UNIT_SQUARE = _loop([0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0])
+
+
+def test_weld_is_by_distance_not_grid_rounding() -> None:
+    # A unit-square soup whose diagonal corner copies sit 2e-10 apart, either
+    # side of a 1e-6 grid line: rounding would keep them apart.
+    eps = 1e-10
+    vertices = np.array(
+        [
+            [5e-7 - eps, 0, 0],
+            [1, 0, 0],
+            [1, 1, 0],
+            [5e-7 + eps, 0, 0],
+            [1, 1, 0],
+            [0, 1, 0],
+        ]
+    )
+    faces = np.array([[0, 1, 2], [3, 4, 5]])
+    out = split_vertices_at_creases(vertices, faces, np.deg2rad(30), crack_tolerance=0)
+    assert out.vertices.shape == (4, 3)
+    assert _edge_set(vertices, out.feature_edges) == _UNIT_SQUARE
+
+
+def test_collapsed_face_is_ignored() -> None:
+    # A unit square, plus a face collapsed onto its diagonal by the weld.
+    vertices = np.array(
+        [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [1, 1, 1e-9]], dtype=np.float64
+    )
+    faces = np.array([[0, 1, 2], [0, 2, 3], [0, 2, 4]])
+    out = split_vertices_at_creases(vertices, faces, np.deg2rad(30))
+    # The diagonal is not non-manifold, so neither sharp nor drawn.
+    assert out.vertices.shape == (4, 3)
+    assert _edge_set(vertices, out.feature_edges) == _UNIT_SQUARE
+    assert np.allclose(out.normals, [0, 0, 1])
+
+
+def test_sliver_face_is_bridged() -> None:
+    # Two faces on top meet the bottom face through a sliver along y=0 whose
+    # middle vertex dips 1e-9 below the line: its normal flips to -z.
+    vertices = np.array(
+        [[0, 0, 0], [2, 0, 0], [1, -1e-9, 0], [1, 1, 0], [1, -1, 0]], dtype=np.float64
+    )
+    sliver = [0, 1, 2]
+    faces = np.array([[0, 4, 1], sliver, [0, 2, 3], [2, 1, 3]])
+    out = split_vertices_at_creases(vertices, faces, np.deg2rad(30))
+    # No crease along the sliver: only the outer border is drawn.
+    assert len(out.feature_edges) == 4
+    assert _edge_set(vertices, out.feature_edges) == _loop(
+        [0, 0, 0], [1, -1, 0], [2, 0, 0], [1, 1, 0]
+    )
+    assert out.vertices.shape == (5, 3)
+    assert np.allclose(out.normals, [0, 0, 1])
+
+
 def test_add_mesh_simple_sends_split_topology() -> None:
     server = viser.ViserServer(port=0)
     try:
@@ -171,10 +239,18 @@ def test_add_mesh_simple_sends_split_topology() -> None:
         assert handle.vertices.shape == (24, 3)
         assert handle.vertex_colors is not None
         assert handle.vertex_colors.shape == (24, 3)
+        # The split normals are sent for the client to use as-is.
+        assert handle.vertex_normals is not None
+        assert handle.vertex_normals.dtype == np.float32
+        assert np.allclose(np.abs(handle.vertex_normals).max(axis=1), 1.0)
         plain = server.scene.add_mesh_simple(
             "/plain", box.vertices, box.faces, smooth_shading=True
         )
         assert plain.vertices.shape == (8, 3)
+        assert plain.vertex_normals is None
+        # Assigned normals are canonicalized to float32.
+        plain.vertex_normals = np.tile([0.0, 0.0, 1.0], (8, 1))
+        assert plain.vertex_normals.dtype == np.float32
     finally:
         server.stop()
 

@@ -64,6 +64,10 @@ class AssignablePropsBase(Generic[TImpl]):
             # float array on the wire (when the current value is None) or
             # truncates floats to zero via `astype(uint8)`.
             return None if value is None else colors_to_uint8(np.asarray(value))
+        elif hint == Optional[npt.NDArray[np.float32]]:
+            # Nullable float arrays (e.g. `MeshProps.vertex_normals`): the
+            # client expects float32, whatever precision was assigned.
+            return None if value is None else np.asarray(value, dtype=np.float32)
         if isinstance(value, np.ndarray):
             return value
 
