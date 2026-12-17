@@ -1557,6 +1557,7 @@
         <span class="n">cast_shadow</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">receive_shadow</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">smooth_shading</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">preserve_normals</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GlbHandle</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Add a general 3D asset via binary glTF (GLB).</span>
 
@@ -1580,6 +1581,11 @@
 <span class="sd">                receives shadows normally. If False, no shadows. If a float</span>
 <span class="sd">                (0-1), shadows are rendered with a fixed opacity regardless of</span>
 <span class="sd">                lighting conditions.</span>
+<span class="sd">            smooth_shading: Whether to shade with interpolated vertex normals</span>
+<span class="sd">                rather than one normal per face.</span>
+<span class="sd">            preserve_normals: Use the vertex normals stored in the GLB as-is.</span>
+<span class="sd">                By default, the client merges coincident vertices and</span>
+<span class="sd">                recomputes the normals from the faces.</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            Handle for manipulating scene node.</span>
@@ -1591,6 +1597,7 @@
                 <span class="n">cast_shadow</span><span class="o">=</span><span class="n">cast_shadow</span><span class="p">,</span>
                 <span class="n">receive_shadow</span><span class="o">=</span><span class="n">receive_shadow</span><span class="p">,</span>
                 <span class="n">smooth_shading</span><span class="o">=</span><span class="n">smooth_shading</span><span class="p">,</span>
+                <span class="n">preserve_normals</span><span class="o">=</span><span class="n">preserve_normals</span><span class="p">,</span>
                 <span class="n">scale</span><span class="o">=</span><span class="n">scale</span><span class="p">,</span>
             <span class="p">),</span>
         <span class="p">)</span>
@@ -2813,6 +2820,7 @@
                 <span class="n">faces</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">faces</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint32</span><span class="p">),</span>
                 <span class="n">color</span><span class="o">=</span><span class="n">_encode_rgb</span><span class="p">(</span><span class="n">color</span><span class="p">),</span>
                 <span class="n">vertex_colors</span><span class="o">=</span><span class="n">_encode_vertex_colors</span><span class="p">(</span><span class="n">vertex_colors</span><span class="p">,</span> <span class="n">vertices</span><span class="p">),</span>
+                <span class="n">vertex_normals</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
                 <span class="n">wireframe</span><span class="o">=</span><span class="n">wireframe</span><span class="p">,</span>
                 <span class="n">opacity</span><span class="o">=</span><span class="n">opacity</span><span class="p">,</span>
                 <span class="n">flat_shading</span><span class="o">=</span><span class="n">flat_shading</span><span class="p">,</span>
@@ -2911,6 +2919,9 @@
 <span class="sd">            crease_angle: With smooth_shading, edges whose adjacent faces meet</span>
 <span class="sd">                at more than this angle (radians) stay sharp: normals are only</span>
 <span class="sd">                averaged across smoother edges. None averages across all edges.</span>
+<span class="sd">                Cracks between separately tessellated faces (as in many CAD</span>
+<span class="sd">                exports) are bridged: normals are blended across smooth ones.</span>
+<span class="sd">                The normals are computed here and sent as `vertex_normals`.</span>
 <span class="sd">            sharp_edges: With smooth_shading, optional (E, 2) array of vertex</span>
 <span class="sd">                index pairs whose edges always stay sharp. A sharp edge only</span>
 <span class="sd">                breaks the shading where sharp edges separate the faces around</span>
@@ -2945,17 +2956,20 @@
             <span class="n">use_flat_shading</span> <span class="o">=</span> <span class="n">flat_shading</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">use_flat_shading</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="n">vertex_normals</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">use_flat_shading</span> <span class="ow">and</span> <span class="p">(</span>
             <span class="n">crease_angle</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">sharp_edges</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
         <span class="p">):</span>
-            <span class="c1"># The client recomputes normals from the index buffer, so</span>
-            <span class="c1"># splitting vertices along creases is all it needs.</span>
             <span class="n">split</span> <span class="o">=</span> <span class="n">split_vertices_at_creases</span><span class="p">(</span>
                 <span class="n">vertices</span><span class="p">,</span> <span class="n">faces</span><span class="p">,</span> <span class="n">crease_angle</span><span class="p">,</span> <span class="n">sharp_edges</span>
             <span class="p">)</span>
             <span class="k">if</span> <span class="n">vertex_colors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">vertex_colors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">vertex_colors</span><span class="p">)[</span><span class="n">split</span><span class="o">.</span><span class="n">source_index</span><span class="p">]</span>
             <span class="n">vertices</span><span class="p">,</span> <span class="n">faces</span> <span class="o">=</span> <span class="n">split</span><span class="o">.</span><span class="n">vertices</span><span class="p">,</span> <span class="n">split</span><span class="o">.</span><span class="n">faces</span>
+            <span class="c1"># The split normals are blended across cracks between separately</span>
+            <span class="c1"># tessellated faces, which the index buffer cannot express: send</span>
+            <span class="c1"># them rather than let the client recompute them from the faces.</span>
+            <span class="n">vertex_normals</span> <span class="o">=</span> <span class="n">split</span><span class="o">.</span><span class="n">normals</span>
         <span class="n">message</span> <span class="o">=</span> <span class="n">_messages</span><span class="o">.</span><span class="n">MeshMessage</span><span class="p">(</span>
             <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
             <span class="n">props</span><span class="o">=</span><span class="n">_messages</span><span class="o">.</span><span class="n">MeshProps</span><span class="p">(</span>
@@ -2963,6 +2977,7 @@
                 <span class="n">faces</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">faces</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint32</span><span class="p">),</span>
                 <span class="n">color</span><span class="o">=</span><span class="n">_encode_rgb</span><span class="p">(</span><span class="n">color</span><span class="p">),</span>
                 <span class="n">vertex_colors</span><span class="o">=</span><span class="n">_encode_vertex_colors</span><span class="p">(</span><span class="n">vertex_colors</span><span class="p">,</span> <span class="n">vertices</span><span class="p">),</span>
+                <span class="n">vertex_normals</span><span class="o">=</span><span class="n">vertex_normals</span><span class="p">,</span>
                 <span class="n">wireframe</span><span class="o">=</span><span class="n">wireframe</span><span class="p">,</span>
                 <span class="n">opacity</span><span class="o">=</span><span class="n">opacity</span><span class="p">,</span>
                 <span class="n">flat_shading</span><span class="o">=</span><span class="n">use_flat_shading</span><span class="p">,</span>
@@ -3011,11 +3026,15 @@
 <span class="sd">                (0-1), shadows are rendered with a fixed opacity regardless of</span>
 <span class="sd">                lighting conditions.</span>
 <span class="sd">            smooth_shading: Whether to use smooth shading (averaged vertex normals).</span>
-<span class="sd">                If True, normals are excluded from export and recalculated on client.</span>
+<span class="sd">                If True, normals are excluded from export and recalculated on</span>
+<span class="sd">                client, unless `crease_angle` or `sharp_edges` is set: then the</span>
+<span class="sd">                crease-aware normals are computed here and used as-is.</span>
 <span class="sd">                If False, flat shading is used (one normal per face).</span>
 <span class="sd">            crease_angle: With smooth_shading, edges whose adjacent faces meet</span>
 <span class="sd">                at more than this angle (radians) stay sharp: normals are only</span>
 <span class="sd">                averaged across smoother edges. None averages across all edges.</span>
+<span class="sd">                Cracks between separately tessellated faces (as in many CAD</span>
+<span class="sd">                exports) are bridged: normals are blended across smooth ones.</span>
 <span class="sd">            sharp_edges: With smooth_shading, optional (E, 2) array of</span>
 <span class="sd">                `mesh.vertices` index pairs whose edges always stay sharp.</span>
 
@@ -3024,10 +3043,14 @@
 <span class="sd">        """</span>
 
         <span class="n">include_normals</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">smooth_shading</span>
+        <span class="n">preserve_normals</span> <span class="o">=</span> <span class="kc">False</span>
         <span class="k">if</span> <span class="n">smooth_shading</span> <span class="ow">and</span> <span class="p">(</span><span class="n">crease_angle</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">sharp_edges</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">):</span>
             <span class="n">mesh</span> <span class="o">=</span> <span class="n">_split_trimesh_at_creases</span><span class="p">(</span><span class="n">mesh</span><span class="p">,</span> <span class="n">crease_angle</span><span class="p">,</span> <span class="n">sharp_edges</span><span class="p">)</span>
-            <span class="c1"># Normals keep the client's vertex merge from re-welding the split.</span>
+            <span class="c1"># The split normals are blended across cracks between separately</span>
+            <span class="c1"># tessellated faces, which the faces alone cannot reproduce: the</span>
+            <span class="c1"># client must use them as they are.</span>
             <span class="n">include_normals</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="n">preserve_normals</span> <span class="o">=</span> <span class="kc">True</span>
 
         <span class="k">with</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span> <span class="k">as</span> <span class="n">data_buffer</span><span class="p">:</span>
             <span class="n">mesh</span><span class="o">.</span><span class="n">export</span><span class="p">(</span><span class="n">data_buffer</span><span class="p">,</span> <span class="n">file_type</span><span class="o">=</span><span class="s2">"glb"</span><span class="p">,</span> <span class="n">include_normals</span><span class="o">=</span><span class="n">include_normals</span><span class="p">)</span>
@@ -3042,6 +3065,7 @@
                 <span class="n">cast_shadow</span><span class="o">=</span><span class="n">cast_shadow</span><span class="p">,</span>
                 <span class="n">receive_shadow</span><span class="o">=</span><span class="n">receive_shadow</span><span class="p">,</span>
                 <span class="n">smooth_shading</span><span class="o">=</span><span class="n">smooth_shading</span><span class="p">,</span>
+                <span class="n">preserve_normals</span><span class="o">=</span><span class="n">preserve_normals</span><span class="p">,</span>
             <span class="p">)</span></div>
 
 

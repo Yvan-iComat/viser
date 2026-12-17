@@ -2729,6 +2729,13 @@ opacity regardless of lighting conditions.</p>
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="viser.GlbHandle.preserve_normals">
+<span class="sig-name descname"><span class="pre">preserve_normals</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><a class="headerlink" href="#viser.GlbHandle.preserve_normals" title="Link to this definition">¶</a></dt>
+<dd><p>Whether to keep the vertex normals stored in the GLB. If False, the
+client merges coincident vertices and recomputes the normals.</p>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="viser.GlbHandle.scale">
 <span class="sig-name descname"><span class="pre">scale</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#viser.GlbHandle.scale" title="Link to this definition">¶</a></dt>
 <dd><p>A scale for resizing the GLB asset. A single float for uniform scaling
@@ -3812,6 +3819,15 @@ When set, <cite>color</cite> is ignored. None means use the uniform <cite>color<
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="viser.MeshHandle.vertex_normals">
+<span class="sig-name descname"><span class="pre">vertex_normals</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">npt.NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">np.float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></em><a class="headerlink" href="#viser.MeshHandle.vertex_normals" title="Link to this definition">¶</a></dt>
+<dd><p>Optional per-vertex unit normals, shape (V, 3), used for smooth shading
+as-is. None means the client computes them from the faces. Normals that
+no longer match the vertex count are ignored; when moving vertices,
+update or clear these too.</p>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="viser.MeshHandle.wireframe">
 <span class="sig-name descname"><span class="pre">wireframe</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><a class="headerlink" href="#viser.MeshHandle.wireframe" title="Link to this definition">¶</a></dt>
 <dd><p>Boolean indicating if the mesh should be rendered as a wireframe.</p>
@@ -4111,6 +4127,15 @@ interpolated across each triangle by the rasterizer, which gives smooth
 gradients when adjacent faces share vertices. Values are interpreted as
 sRGB (same convention as <cite>color</cite>) and converted to linear on the client.
 When set, <cite>color</cite> is ignored. None means use the uniform <cite>color</cite>.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="viser.MeshSkinnedHandle.vertex_normals">
+<span class="sig-name descname"><span class="pre">vertex_normals</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">npt.NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">np.float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></em><a class="headerlink" href="#viser.MeshSkinnedHandle.vertex_normals" title="Link to this definition">¶</a></dt>
+<dd><p>Optional per-vertex unit normals, shape (V, 3), used for smooth shading
+as-is. None means the client computes them from the faces. Normals that
+no longer match the vertex count are ignored; when moving vertices,
+update or clear these too.</p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -5266,6 +5291,7 @@ deprecated <a class="reference internal" href="#viser.TransformControlsHandle.on
 <li><a class="reference internal" href="#viser.GlbHandle.cast_shadow"><code class="docutils literal notranslate"><span class="pre">GlbHandle.cast_shadow</span></code></a></li>
 <li><a class="reference internal" href="#viser.GlbHandle.receive_shadow"><code class="docutils literal notranslate"><span class="pre">GlbHandle.receive_shadow</span></code></a></li>
 <li><a class="reference internal" href="#viser.GlbHandle.smooth_shading"><code class="docutils literal notranslate"><span class="pre">GlbHandle.smooth_shading</span></code></a></li>
+<li><a class="reference internal" href="#viser.GlbHandle.preserve_normals"><code class="docutils literal notranslate"><span class="pre">GlbHandle.preserve_normals</span></code></a></li>
 <li><a class="reference internal" href="#viser.GlbHandle.scale"><code class="docutils literal notranslate"><span class="pre">GlbHandle.scale</span></code></a></li>
 </ul>
 </li>
@@ -5399,6 +5425,7 @@ deprecated <a class="reference internal" href="#viser.TransformControlsHandle.on
 <li><a class="reference internal" href="#viser.MeshHandle.faces"><code class="docutils literal notranslate"><span class="pre">MeshHandle.faces</span></code></a></li>
 <li><a class="reference internal" href="#viser.MeshHandle.color"><code class="docutils literal notranslate"><span class="pre">MeshHandle.color</span></code></a></li>
 <li><a class="reference internal" href="#viser.MeshHandle.vertex_colors"><code class="docutils literal notranslate"><span class="pre">MeshHandle.vertex_colors</span></code></a></li>
+<li><a class="reference internal" href="#viser.MeshHandle.vertex_normals"><code class="docutils literal notranslate"><span class="pre">MeshHandle.vertex_normals</span></code></a></li>
 <li><a class="reference internal" href="#viser.MeshHandle.wireframe"><code class="docutils literal notranslate"><span class="pre">MeshHandle.wireframe</span></code></a></li>
 <li><a class="reference internal" href="#viser.MeshHandle.opacity"><code class="docutils literal notranslate"><span class="pre">MeshHandle.opacity</span></code></a></li>
 <li><a class="reference internal" href="#viser.MeshHandle.flat_shading"><code class="docutils literal notranslate"><span class="pre">MeshHandle.flat_shading</span></code></a></li>
@@ -5434,6 +5461,7 @@ deprecated <a class="reference internal" href="#viser.TransformControlsHandle.on
 <li><a class="reference internal" href="#viser.MeshSkinnedHandle.faces"><code class="docutils literal notranslate"><span class="pre">MeshSkinnedHandle.faces</span></code></a></li>
 <li><a class="reference internal" href="#viser.MeshSkinnedHandle.color"><code class="docutils literal notranslate"><span class="pre">MeshSkinnedHandle.color</span></code></a></li>
 <li><a class="reference internal" href="#viser.MeshSkinnedHandle.vertex_colors"><code class="docutils literal notranslate"><span class="pre">MeshSkinnedHandle.vertex_colors</span></code></a></li>
+<li><a class="reference internal" href="#viser.MeshSkinnedHandle.vertex_normals"><code class="docutils literal notranslate"><span class="pre">MeshSkinnedHandle.vertex_normals</span></code></a></li>
 <li><a class="reference internal" href="#viser.MeshSkinnedHandle.wireframe"><code class="docutils literal notranslate"><span class="pre">MeshSkinnedHandle.wireframe</span></code></a></li>
 <li><a class="reference internal" href="#viser.MeshSkinnedHandle.opacity"><code class="docutils literal notranslate"><span class="pre">MeshSkinnedHandle.opacity</span></code></a></li>
 <li><a class="reference internal" href="#viser.MeshSkinnedHandle.flat_shading"><code class="docutils literal notranslate"><span class="pre">MeshSkinnedHandle.flat_shading</span></code></a></li>

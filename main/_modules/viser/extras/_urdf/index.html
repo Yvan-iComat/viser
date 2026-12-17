@@ -992,7 +992,9 @@
     <span class="n">sharp_edges</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Extract feature edges: interior edges whose faces meet at more than</span>
-<span class="sd">    `angle_tolerance_deg`, plus `sharp_edges` and non-manifold edges.</span>
+<span class="sd">    `angle_tolerance_deg`, plus `sharp_edges`, non-manifold edges and open</span>
+<span class="sd">    borders. Cracks between separately tessellated faces count as interior</span>
+<span class="sd">    edges, so only sharp ones are drawn.</span>
 
 <span class="sd">    Returns (E, 2) vertex index pairs and their (E, 2, 3) coordinates.</span>
 <span class="sd">    """</span>
