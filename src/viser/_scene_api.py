@@ -2316,6 +2316,7 @@ class SceneApi:
                 faces=np.asarray(faces, dtype=np.uint32),
                 color=_encode_rgb(color),
                 vertex_colors=_encode_vertex_colors(vertex_colors, vertices),
+                vertex_normals=None,
                 wireframe=wireframe,
                 opacity=opacity,
                 flat_shading=flat_shading,
@@ -2411,6 +2412,9 @@ class SceneApi:
             crease_angle: With smooth_shading, edges whose adjacent faces meet
                 at more than this angle (radians) stay sharp: normals are only
                 averaged across smoother edges. None averages across all edges.
+                Cracks between separately tessellated faces (as in many CAD
+                exports) are bridged: normals are blended across smooth ones.
+                The normals are computed here and sent as `vertex_normals`.
             sharp_edges: With smooth_shading, optional (E, 2) array of vertex
                 index pairs whose edges always stay sharp. A sharp edge only
                 breaks the shading where sharp edges separate the faces around
@@ -2445,17 +2449,20 @@ class SceneApi:
             use_flat_shading = flat_shading
         else:
             use_flat_shading = True
+        vertex_normals = None
         if not use_flat_shading and (
             crease_angle is not None or sharp_edges is not None
         ):
-            # The client recomputes normals from the index buffer, so
-            # splitting vertices along creases is all it needs.
             split = split_vertices_at_creases(
                 vertices, faces, crease_angle, sharp_edges
             )
             if vertex_colors is not None:
                 vertex_colors = np.asarray(vertex_colors)[split.source_index]
             vertices, faces = split.vertices, split.faces
+            # The split normals are blended across cracks between separately
+            # tessellated faces, which the index buffer cannot express: send
+            # them rather than let the client recompute them from the faces.
+            vertex_normals = split.normals
         message = _messages.MeshMessage(
             name=name,
             props=_messages.MeshProps(
@@ -2463,6 +2470,7 @@ class SceneApi:
                 faces=np.asarray(faces, dtype=np.uint32),
                 color=_encode_rgb(color),
                 vertex_colors=_encode_vertex_colors(vertex_colors, vertices),
+                vertex_normals=vertex_normals,
                 wireframe=wireframe,
                 opacity=opacity,
                 flat_shading=use_flat_shading,

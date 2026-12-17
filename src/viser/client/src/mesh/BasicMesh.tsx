@@ -33,11 +33,24 @@ export const BasicMesh = React.forwardRef<
   // Linear-space copy of the sRGB vertex colors, held across updates so that a
   // streaming recolor reuses one buffer instead of allocating per update.
   const linearColorsRef = React.useRef<Float32Array | null>(null);
+  // Whether the 'normal' attribute holds the server's normals (the message's
+  // own array) rather than normals computed here.
+  const serverNormalsRef = React.useRef(false);
   React.useMemo(() => {
     // Vertices and faces arrive as Float32Array / Uint32Array views.
     const attributes: Record<string, AttributeSpec> = {
       position: { array: message.props.vertices, itemSize: 3 },
     };
+    // Server normals (e.g. crease-aware, blended across mesh cracks) are used
+    // as-is: recomputing them from the faces would lose what the index buffer
+    // cannot express. Ignored if they no longer match the vertex count.
+    const vertexNormals = message.props.vertex_normals;
+    const useServerNormals =
+      vertexNormals !== null &&
+      vertexNormals.length === message.props.vertices.length;
+    if (useServerNormals) {
+      attributes.normal = { array: vertexNormals, itemSize: 3 };
+    }
     const vertexColors = message.props.vertex_colors;
     if (vertexColors !== null) {
       linearColorsRef.current = srgbUint8ToLinearFloat32(
@@ -51,12 +64,15 @@ export const BasicMesh = React.forwardRef<
       attributes,
       message.props.faces,
     );
-    // On realloc (e.g. vertex-count change), drop the stale 'normal' attribute:
-    // computeVertexNormals reuses an existing attribute without a size check,
-    // which would leave normals mismatched with the new position count.
-    if (reallocated) {
+    // Before computing normals, drop a 'normal' attribute that is stale (on
+    // realloc, e.g. a vertex-count change: computeVertexNormals reuses an
+    // existing attribute without a size check, which would leave normals
+    // mismatched with the new position count) or that wraps the server's
+    // array (computeVertexNormals would write into the message's data).
+    if (!useServerNormals && (reallocated || serverNormalsRef.current)) {
       geometry.deleteAttribute("normal");
     }
+    serverNormalsRef.current = useServerNormals;
     // syncBufferGeometry only touches the attributes it is handed, so turning
     // vertex colors back off has to drop 'color' here -- otherwise it stays
     // bound to the geometry after the material stops declaring USE_COLOR.
@@ -64,13 +80,16 @@ export const BasicMesh = React.forwardRef<
       geometry.deleteAttribute("color");
       linearColorsRef.current = null;
     }
-    geometry.computeVertexNormals();
+    if (!useServerNormals) {
+      geometry.computeVertexNormals();
+    }
     geometry.computeBoundingSphere();
   }, [
     geometry,
     message.props.vertices,
     message.props.faces,
     message.props.vertex_colors,
+    message.props.vertex_normals,
   ]);
 
   // Clean up geometry when it changes.
