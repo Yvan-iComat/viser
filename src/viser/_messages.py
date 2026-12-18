@@ -334,7 +334,19 @@ class ToolbarActionMessage(Message, include_in_scene_serialization=False):
     """Message from client->server when a toolbar action is triggered."""
 
     action: Literal[
-        "reframe_view", "zoom_in", "zoom_out", "perspective_view", "snapshot"
+        "reframe_view",
+        "zoom_in",
+        "zoom_out",
+        "perspective_view",
+        "snapshot",
+        # Picks from the "standard_views" button's dropdown.
+        "view_front",
+        "view_back",
+        "view_left",
+        "view_right",
+        "view_top",
+        "view_bottom",
+        "view_iso",
     ]
 
 
@@ -1384,6 +1396,24 @@ class SetCameraLookAtMessage(Message, include_in_scene_serialization=True):
     look_at: Tuple[float, float, float]
     initial: bool = False
     """If True, this is an initial camera setup that can be overridden by URL params."""
+
+
+@dataclasses.dataclass
+class AnimateCameraMessage(Message, include_in_scene_serialization=False):
+    """Server -> client message to move the camera to a new pose with a short
+    animation. The camera orbits there (azimuth, polar angle, distance and
+    look-at point are interpolated together, with ease-in-out timing) rather
+    than cutting straight through the look-at point.
+
+    Transient: a client that connects later doesn't replay it, and it isn't
+    recorded in scene serializations."""
+
+    position: Tuple[float, float, float]
+    look_at: Tuple[float, float, float]
+    up_direction: Tuple[float, float, float]
+    """Orbit axis to apply before animating; the camera keeps it afterward."""
+    duration: float
+    """Seconds. ``0`` jumps to the pose immediately."""
 
 
 @dataclasses.dataclass

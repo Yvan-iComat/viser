@@ -1,18 +1,36 @@
 import {
   ActionIcon,
   Group,
+  Menu,
   Paper,
+  Text,
   Tooltip,
   useMantineColorScheme,
 } from "@mantine/core";
 import * as TablerIcons from "@tabler/icons-react";
-import { useContext } from "react";
+import { ReactNode, useContext, useState } from "react";
+import * as THREE from "three";
 import { ViewerContext } from "./ViewerContext";
 import { ToolbarButton } from "./ControlPanel/GuiState";
 import { computeSceneBoundingSphere } from "./utils/sceneBounds";
+import { computeT_threeworld_world } from "./WorldTransformUtils";
+import {
+  STANDARD_VIEWS,
+  StandardView,
+  standardViewDirection,
+} from "./cameraTransition";
 
 /** Multiplier applied to the camera-to-target distance on each zoom step. */
 const ZOOM_FACTOR = 1.5;
+
+/** Length of the predefined-view animation, in seconds. Same default as
+ * `CameraHandle.set_view()`. */
+const VIEW_ANIMATION_SECONDS = 0.35;
+
+/** Toolbar action whose button opens the predefined-views menu instead of
+ * triggering an action itself. Each menu pick is then reported to the server
+ * as `view_<name>`. */
+const STANDARD_VIEWS_ACTION = "standard_views";
 
 /**
  * Horizontal toolbar component docked at the top-middle of the main canvas.
@@ -39,6 +57,12 @@ export function HorizontalToolbar() {
       // matches accessible names by substring, and upstream e2e tests target
       // a button named "View" (see test_advanced_gui.py).
       tooltip: "Fit model",
+    },
+    {
+      action: STANDARD_VIEWS_ACTION,
+      icon: "IconCube",
+      // Also keep "view" out of this label (see "Fit model" above).
+      tooltip: "Orient camera",
     },
     {
       action: "zoom_in",
@@ -92,6 +116,33 @@ export function HorizontalToolbar() {
     });
   };
 
+  // Animate to a predefined view aligned with the world frame's planes,
+  // keeping the current look-at point and orbit distance. Computed here rather
+  // than via the server so it's instant (like zoom / fit), then reported so
+  // `on_toolbar_action` callbacks see it.
+  const applyStandardView = (view: StandardView) => {
+    const mutable = viewer.mutable.current;
+    const controls = mutable.cameraControl;
+    if (controls !== null && mutable.animateCamera !== null) {
+      // Views are defined in the viser world frame; the camera lives in
+      // three.js world coordinates.
+      const R_threeworld_world = new THREE.Quaternion().setFromRotationMatrix(
+        computeT_threeworld_world(viewer),
+      );
+      const target = controls.getTarget(new THREE.Vector3(), false);
+      const position = standardViewDirection(view)
+        .applyQuaternion(R_threeworld_world)
+        .multiplyScalar(controls.distance)
+        .add(target);
+      const up = new THREE.Vector3(0, 0, 1).applyQuaternion(R_threeworld_world);
+      mutable.animateCamera(position, target, up, VIEW_ANIMATION_SECONDS);
+    }
+    mutable.sendMessage({
+      type: "ToolbarActionMessage",
+      action: `view_${view}`,
+    });
+  };
+
   // Helper to get Tabler icon component by name
   const getIconComponent = (iconName: string) => {
     const IconComponent = (TablerIcons as any)[iconName];
@@ -133,6 +184,16 @@ export function HorizontalToolbar() {
         {/* Render all buttons in order */}
         {buttons.map((button: ToolbarButton, index: number) => {
           const IconComponent = getIconComponent(button.icon);
+          if (button.action === STANDARD_VIEWS_ACTION) {
+            return (
+              <StandardViewsMenu
+                key={index}
+                tooltip={button.tooltip}
+                icon={<IconComponent size="1.2em" />}
+                onSelect={applyStandardView}
+              />
+            );
+          }
           return (
             <Tooltip key={index} label={button.tooltip} position="bottom">
               <ActionIcon
@@ -148,5 +209,52 @@ export function HorizontalToolbar() {
         })}
       </Group>
     </Paper>
+  );
+}
+
+/** Toolbar button that opens a dropdown of predefined camera views. */
+function StandardViewsMenu({
+  tooltip,
+  icon,
+  onSelect,
+}: {
+  tooltip: string;
+  icon: ReactNode;
+  onSelect: (view: StandardView) => void;
+}) {
+  const [opened, setOpened] = useState(false);
+  return (
+    <Menu
+      opened={opened}
+      onChange={setOpened}
+      position="bottom"
+      shadow="md"
+      width={170}
+      withArrow
+    >
+      <Menu.Target>
+        {/* The tooltip would cover the menu, so hide it while it's open. */}
+        <Tooltip label={tooltip} position="bottom" disabled={opened}>
+          <ActionIcon variant="subtle" size="lg" aria-label={tooltip}>
+            {icon}
+          </ActionIcon>
+        </Tooltip>
+      </Menu.Target>
+      <Menu.Dropdown>
+        {(Object.keys(STANDARD_VIEWS) as StandardView[]).map((view) => (
+          <Menu.Item
+            key={view}
+            onClick={() => onSelect(view)}
+            rightSection={
+              <Text size="xs" c="dimmed">
+                {STANDARD_VIEWS[view].plane}
+              </Text>
+            }
+          >
+            {STANDARD_VIEWS[view].label}
+          </Menu.Item>
+        ))}
+      </Menu.Dropdown>
+    </Menu>
   );
 }

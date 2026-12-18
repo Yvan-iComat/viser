@@ -713,6 +713,26 @@ function useMessageHandler() {
         );
         return;
       }
+      case "AnimateCameraMessage": {
+        // World -> three.js world, like the SetCamera* handlers above.
+        const T_threeworld_world = computeT_threeworld_world(viewer);
+        const R_threeworld_world = new THREE.Quaternion().setFromRotationMatrix(
+          T_threeworld_world,
+        );
+        viewerMutable.animateCamera?.(
+          new THREE.Vector3(...message.position).applyMatrix4(
+            T_threeworld_world,
+          ),
+          new THREE.Vector3(...message.look_at).applyMatrix4(
+            T_threeworld_world,
+          ),
+          new THREE.Vector3(...message.up_direction)
+            .normalize()
+            .applyQuaternion(R_threeworld_world),
+          message.duration,
+        );
+        return;
+      }
       case "SetCameraFovMessage": {
         if (
           !applyInitialCameraParam("fov", message.initial, () =>

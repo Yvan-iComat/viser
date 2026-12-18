@@ -31,6 +31,17 @@ export type ViewerMutable = {
   sendMessage: (message: Message) => void;
   sendCamera: (() => void) | null;
   resetCameraPose: ((animate: boolean) => void) | null;
+  /** Animate the camera to a pose given in three.js world coordinates (see
+   * AnimateCameraMessage). Set by SynchronizedCameraControls; null until
+   * mount. */
+  animateCamera:
+    | ((
+        position: THREE.Vector3,
+        lookAt: THREE.Vector3,
+        up: THREE.Vector3,
+        durationSeconds: number,
+      ) => void)
+    | null;
   // Synchronously resize the R3F renderer + camera to a given CSS size (and
   // repaint that frame). Set by SceneContextSetter once the renderer exists.
   // Called from the dock's region-width drag so the GL backbuffer tracks the

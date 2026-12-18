@@ -1420,6 +1420,13 @@ class GuiApi:
                 - action: Custom action identifier (used in on_toolbar_action callbacks)
                 - icon: Icon name from Tabler Icons (e.g., "IconCamera", "IconDownload")
                 - tooltip: Tooltip text shown on hover
+
+                Built-in actions are handled by the client: "reframe_view",
+                "zoom_in", "zoom_out", "snapshot", and "standard_views",
+                which opens a dropdown of predefined camera views (front,
+                back, left, right, top, bottom, isometric). Passing buttons
+                replaces the default set (fit, orient camera, zoom in, zoom
+                out, snapshot).
             top_offset: Distance from the top of the window to the top of the
                 toolbar. A number is interpreted as ``em`` units; a string is
                 passed through as a raw CSS length (for example ``"20px"`` or

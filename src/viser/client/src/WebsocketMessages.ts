@@ -576,7 +576,18 @@ export interface GaussianSplatsMessage {
 export interface ToolbarActionMessage {
   type: "ToolbarActionMessage";
   action:
-    "reframe_view" | "zoom_in" | "zoom_out" | "perspective_view" | "snapshot";
+    | "reframe_view"
+    | "zoom_in"
+    | "zoom_out"
+    | "perspective_view"
+    | "snapshot"
+    | "view_front"
+    | "view_back"
+    | "view_left"
+    | "view_right"
+    | "view_top"
+    | "view_bottom"
+    | "view_iso";
 }
 /** Configure the horizontal toolbar at the top of the 3D view.
  *
@@ -1636,6 +1647,23 @@ export interface SetCameraLookAtMessage {
   look_at: [number, number, number];
   initial: boolean;
 }
+/** Server -> client message to move the camera to a new pose with a short
+ * animation. The camera orbits there (azimuth, polar angle, distance and
+ * look-at point are interpolated together, with ease-in-out timing) rather
+ * than cutting straight through the look-at point.
+ *
+ * Transient: a client that connects later doesn't replay it, and it isn't
+ * recorded in scene serializations.
+ *
+ * (automatically generated)
+ */
+export interface AnimateCameraMessage {
+  type: "AnimateCameraMessage";
+  position: [number, number, number];
+  look_at: [number, number, number];
+  up_direction: [number, number, number];
+  duration: number;
+}
 /** Server -> client message to set the camera's near clipping plane.
  *
  * (automatically generated)
@@ -2624,6 +2652,7 @@ export type Message =
   | SetCameraPositionMessage
   | SetCameraUpDirectionMessage
   | SetCameraLookAtMessage
+  | AnimateCameraMessage
   | SetCameraNearMessage
   | SetCameraFarMessage
   | SetCameraFovMessage

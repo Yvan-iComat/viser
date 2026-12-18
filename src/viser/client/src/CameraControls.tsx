@@ -15,6 +15,11 @@ import { useThrottledMessageSender } from "./WebsocketUtils";
 import { isFormElement } from "./utils/isFormElement";
 import { EXCLUDE_FROM_BOUNDS } from "./utils/sceneBounds";
 import { classifyTrackpadWheel } from "./cameraTrackpad";
+import {
+  computeOrbitTransition,
+  easeInOutCubic,
+  OrbitState,
+} from "./cameraTransition";
 
 // Rotation from the three.js camera convention to the OpenCV one. Constant, so
 // it lives at module scope instead of being rebuilt every render.
@@ -453,6 +458,75 @@ export function SynchronizedCameraControls() {
     }
   };
 
+  // Server-requested animated camera moves (AnimateCameraMessage, e.g.
+  // `CameraHandle.set_view("top")`). A fixed-duration, eased interpolation of
+  // the orbit state, driven per frame through camera-controls' `lerp()` with
+  // transitions off -- so the timing is exact instead of following the
+  // controls' spring damping (`smoothTime`), which has no fixed length.
+  // User input (`onStart`) cancels it; a new request restarts it from the
+  // current pose.
+  const viewTransitionRef = useRef<{
+    start: OrbitState;
+    end: OrbitState;
+    startTime: number;
+    duration: number;
+  } | null>(null);
+
+  useFrame((state) => {
+    const transition = viewTransitionRef.current;
+    const controls = viewerMutable.cameraControl;
+    if (transition === null || controls === null) return;
+    const progress =
+      transition.duration > 0
+        ? Math.min(
+            (state.clock.getElapsedTime() - transition.startTime) /
+              transition.duration,
+            1,
+          )
+        : 1;
+    controls.lerp(
+      transition.start,
+      transition.end,
+      easeInOutCubic(progress),
+      false,
+    );
+    if (progress >= 1) viewTransitionRef.current = null;
+  });
+
+  viewerMutable.animateCamera = (position, lookAt, up, durationSeconds) => {
+    const controls = viewerMutable.cameraControl;
+    if (controls === null) return;
+    // Supersede the orbit-origin gizmo's own up/look-at animation.
+    cameraAnimationRef.current = null;
+
+    // Start from where the camera visibly IS (not the end of any damped move
+    // still in flight).
+    const startPosition = controls.getPosition(new THREE.Vector3(), false);
+    const startTarget = controls.getTarget(new THREE.Vector3(), false);
+
+    // Switch the orbit axis first: the transition is computed in the orbit
+    // space of the new up direction.
+    camera.up.copy(up).normalize();
+    controls.updateCameraUp();
+
+    const { start, end } = computeOrbitTransition(
+      camera.up,
+      startPosition,
+      startTarget,
+      position,
+      lookAt,
+    );
+    // Re-seat the current pose in the new orbit space right away, so no frame
+    // renders the stale spherical state against the new axis.
+    controls.lerp(start, end, 0, false);
+    viewTransitionRef.current = {
+      start,
+      end,
+      startTime: clock.getElapsedTime(),
+      duration: Math.max(0, durationSeconds),
+    };
+  };
+
   const searchParams = new URLSearchParams(window.location.search);
   const forceOrbitOriginTool = searchParams.get("forceOrbitOriginTool") === "1";
   const logCamera = viewer.useDevSettings((state) => state.logCamera);
@@ -657,6 +731,7 @@ export function SynchronizedCameraControls() {
     // controls, keyboard movement must not bypass it. The library's
     // programmatic truck/forward/rotate ignore `enabled`, so guard here.
     if (!cameraControls.enabled) return;
+    viewTransitionRef.current = null;
     const linear = 2.0 * delta;
     const angular = 50.0 * THREE.MathUtils.DEG2RAD * delta;
     if (held.has("KeyA")) cameraControls.truck(-linear, 0, false);
@@ -700,6 +775,9 @@ export function SynchronizedCameraControls() {
     let gestureStartDistance: number | null = null;
 
     const onWheel = (event: WheelEvent) => {
+      // Any wheel input over the viewport (either mode) cancels an animated
+      // camera move; camera-controls' own wheel dolly fires no `controlstart`.
+      if (isOverViewport(event.target)) viewTransitionRef.current = null;
       const controls = trackpadControls();
       if (controls === null || !isOverViewport(event.target)) return;
       // If a Safari pinch is in progress, its gesture events own the dolly.
@@ -799,6 +877,8 @@ export function SynchronizedCameraControls() {
         draggingSmoothTime={0.0}
         onChange={sendCamera}
         onStart={() => {
+          // The user grabbed the camera: drop any animated move in progress.
+          viewTransitionRef.current = null;
           setPointerInteractionActive(true);
         }}
         onEnd={() => {

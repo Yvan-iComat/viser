@@ -93,6 +93,7 @@ from ._viser import CameraNavigationMode as CameraNavigationMode
 from ._viser import ClientHandle as ClientHandle
 from ._viser import InitialCameraConfig as InitialCameraConfig
 from ._viser import LocalStorageHandle as LocalStorageHandle
+from ._viser import StandardCameraView as StandardCameraView
 from ._viser import ViserServer as ViserServer
 
 # Legacy alias for ``ScenePointerEvent``: importable at runtime but

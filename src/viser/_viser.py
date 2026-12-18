@@ -207,6 +207,60 @@ def _validate_trackpad_speed(name: str, speed: float) -> float:
     return speed
 
 
+StandardCameraView = Literal["front", "back", "left", "right", "top", "bottom", "iso"]
+"""Name of a predefined view for :meth:`CameraHandle.set_view`."""
+
+_ISO = 1.0 / math.sqrt(3.0)
+
+# Predefined views, in the world frame with +Z up (CAD convention):
+# view name -> (unit direction from the look-at point to the camera,
+#               world direction that should point up on screen).
+# Front looks along +Y at the XZ plane, right looks along -X at the YZ plane,
+# top looks down -Z at the XY plane (with +Y up on screen and +X to the
+# right); bottom is top flipped about X, so +X stays to the right.
+_STANDARD_CAMERA_VIEWS: dict[
+    str, tuple[tuple[float, float, float], tuple[float, float, float]]
+] = {
+    "front": ((0.0, -1.0, 0.0), (0.0, 0.0, 1.0)),
+    "back": ((0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
+    "right": ((1.0, 0.0, 0.0), (0.0, 0.0, 1.0)),
+    "left": ((-1.0, 0.0, 0.0), (0.0, 0.0, 1.0)),
+    "top": ((0.0, 0.0, 1.0), (0.0, 1.0, 0.0)),
+    "bottom": ((0.0, 0.0, -1.0), (0.0, -1.0, 0.0)),
+    "iso": ((_ISO, -_ISO, _ISO), (0.0, 0.0, 1.0)),
+}
+
+# Top/bottom views look straight along the orbit axis (+Z), where the orbit
+# controls can't tell which way is "up" on screen. Pitch the camera by this
+# many radians toward the requested screen-up direction so it's unambiguous.
+# Far below anything visible, but well above the orbit controls' own pole
+# clamp (1e-5 rad).
+_POLE_NUDGE_RAD = 1e-4
+
+
+def _standard_view_direction(view: str) -> npt.NDArray[np.float64]:
+    """Unit direction from the look-at point to the camera for a predefined
+    view, nudged off the +Z orbit axis for top/bottom (see
+    ``_POLE_NUDGE_RAD``)."""
+    if view not in _STANDARD_CAMERA_VIEWS:
+        raise ValueError(
+            f"Unknown camera view {view!r}; expected one of "
+            f"{sorted(_STANDARD_CAMERA_VIEWS)}."
+        )
+    to_camera, screen_up = (
+        np.asarray(v, dtype=np.float64) for v in _STANDARD_CAMERA_VIEWS[view]
+    )
+    forward = -to_camera
+    forward_dot_up = float(forward[2])
+    if abs(forward_dot_up) > 1.0 - 1e-9:
+        # Pitch about the camera's right axis: forward' = f cos(e) + u sin(e).
+        # The sign makes world +Z project onto the positive screen-up side,
+        # which is how the orbit controls then resolve the image orientation.
+        e = -math.copysign(_POLE_NUDGE_RAD, forward_dot_up)
+        forward = forward * math.cos(e) + screen_up * math.sin(e)
+    return -forward / np.linalg.norm(forward)
+
+
 class CameraHandle:
     """A handle for reading and writing the camera state of a particular
     client. Typically accessed via :attr:`ClientHandle.camera`."""
@@ -636,6 +690,113 @@ class CameraHandle:
             _messages.SetCameraUpDirectionMessage(cast_vector(up_direction, 3))
         )
 
+    def animate_to(
+        self,
+        position: tuple[float, float, float] | np.ndarray | None = None,
+        look_at: tuple[float, float, float] | np.ndarray | None = None,
+        up_direction: tuple[float, float, float] | np.ndarray | None = None,
+        duration: float = 0.35,
+    ) -> None:
+        """Move the camera to a new pose with a short animation, played by the
+        client.
+
+        The camera orbits to the new pose -- azimuth, polar angle, distance and
+        look-at point change together, with ease-in-out timing -- and always
+        turns the shorter way around. Mouse interaction cancels it.
+
+        Unlike assigning :attr:`position` / :attr:`look_at`, the server-side
+        camera state is not changed up front: it follows the animation as the
+        client reports its camera, and reaches the target once the animation
+        ends.
+
+        Args:
+            position: Target camera position. Defaults to the current one.
+            look_at: Target look-at (orbit) point. Defaults to the current one.
+            up_direction: Orbit axis, applied when the animation starts.
+                Defaults to the current :attr:`up_direction`.
+            duration: Animation length in seconds; ``0`` jumps immediately.
+        """
+        target_position = np.asarray(
+            self.position if position is None else position, dtype=np.float64
+        )
+        target_look_at = np.asarray(
+            self.look_at if look_at is None else look_at, dtype=np.float64
+        )
+        target_up = np.asarray(
+            self.up_direction if up_direction is None else up_direction,
+            dtype=np.float64,
+        )
+        duration = float(duration)
+        for name, vec in (
+            ("position", target_position),
+            ("look_at", target_look_at),
+            ("up_direction", target_up),
+        ):
+            if vec.shape != (3,) or not np.all(np.isfinite(vec)):
+                raise ValueError(f"Camera {name} must be 3 finite values, got {vec}.")
+        if np.linalg.norm(target_position - target_look_at) == 0.0:
+            raise ValueError(
+                "Camera look_at cannot equal position (zero look distance)."
+            )
+        if np.linalg.norm(target_up) == 0.0:
+            raise ValueError("Camera up_direction must be nonzero.")
+        if not math.isfinite(duration) or duration < 0.0:
+            raise ValueError(
+                f"Animation duration ({duration}) must be a finite, non-negative "
+                "number of seconds."
+            )
+        self._state.client._websock_connection.queue_message(
+            _messages.AnimateCameraMessage(
+                position=cast_vector(target_position, 3),
+                look_at=cast_vector(target_look_at, 3),
+                up_direction=cast_vector(target_up, 3),
+                duration=duration,
+            )
+        )
+
+    def set_view(
+        self,
+        view: StandardCameraView,
+        look_at: tuple[float, float, float] | np.ndarray | None = None,
+        distance: float | None = None,
+        duration: float = 0.35,
+    ) -> None:
+        """Animate the camera to a predefined view aligned with the world
+        frame's planes, assuming +Z is up:
+
+        - ``"front"`` / ``"back"``: look along +Y / -Y at the XZ plane.
+        - ``"right"`` / ``"left"``: look along -X / +X at the YZ plane.
+        - ``"top"`` / ``"bottom"``: look along -Z / +Z at the XY plane, with +X
+          to the right on screen (+Y up for top, -Y up for bottom).
+        - ``"iso"``: isometric view from the front-right-top octant.
+
+        The orbit axis is set to world +Z, so orbiting afterwards behaves as
+        usual. The view is a perspective one; parallel edges converge.
+
+        Args:
+            view: Which view to show.
+            look_at: Point to look at. Defaults to the current look-at point.
+            distance: Camera distance from ``look_at``. Defaults to the current
+                orbit distance.
+            duration: Animation length in seconds; ``0`` jumps immediately.
+        """
+        target_look_at = np.asarray(
+            self.look_at if look_at is None else look_at, dtype=np.float64
+        )
+        if distance is None:
+            distance = float(np.linalg.norm(self.position - self.look_at))
+        distance = float(distance)
+        if not math.isfinite(distance) or distance <= 0.0:
+            raise ValueError(
+                f"Camera distance ({distance}) must be a positive, finite number."
+            )
+        self.animate_to(
+            position=target_look_at + distance * _standard_view_direction(view),
+            look_at=target_look_at,
+            up_direction=(0.0, 0.0, 1.0),
+            duration=duration,
+        )
+
     def on_update(
         self, callback: Callable[[CameraHandle], NoneOrCoroutine]
     ) -> Callable[[CameraHandle], NoneOrCoroutine]:
@@ -882,7 +1043,11 @@ class ClientHandle(DeprecatedAttributeShim if not TYPE_CHECKING else object):
 
         The callback will be invoked with the action name as a string argument.
         Available actions are: "reframe_view", "zoom_in", "zoom_out",
-        "perspective_view", "snapshot".
+        "perspective_view", "snapshot", plus custom button actions. Picking a
+        predefined view from the toolbar's "Orient camera" dropdown reports
+        "view_front", "view_back", "view_left", "view_right", "view_top",
+        "view_bottom" or "view_iso" (the camera has already started moving;
+        see :meth:`CameraHandle.set_view`).
 
         The callback can be either a standard function or an async function:
 

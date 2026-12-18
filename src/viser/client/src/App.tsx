@@ -206,6 +206,7 @@ function ViewerRoot() {
         : () => null,
     sendCamera: null,
     resetCameraPose: null,
+    animateCamera: null,
     syncCanvasSize: null,
 
     // DOM/Three.js references.
