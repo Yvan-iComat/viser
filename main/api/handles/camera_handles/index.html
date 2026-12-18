@@ -341,6 +341,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../examples/interaction/gui_in_scene/">3D GUI elements</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../examples/interaction/scene_node_drag/">Scene-node drag events with rigid-body physics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../examples/interaction/batched_scene_node_drag/">Drag events on batched scene nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/interaction/trackpad_navigation/">Trackpad navigation</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/demos/">Demos</a><input class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><div class="visually-hidden">Toggle navigation of Demos</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
@@ -505,6 +506,42 @@ inside the scene’s scale.</p>
 </dd></dl>
 
 <dl class="py property">
+<dt class="sig sig-object py" id="viser.CameraHandle.navigation_mode">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">navigation_mode</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#viser.CameraNavigationMode" title="viser._viser.CameraNavigationMode"><span class="pre">CameraNavigationMode</span></a></em><a class="headerlink" href="#viser.CameraHandle.navigation_mode" title="Link to this definition">¶</a></dt>
+<dd><p>How wheel / touchpad gestures move this client’s camera; see
+<a class="reference internal" href="#viser.CameraNavigationMode" title="viser.CameraNavigationMode"><code class="xref py py-class docutils literal notranslate"><span class="pre">CameraNavigationMode</span></code></a>. Defaults to
+<code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.MOUSE</span></code>. Synchronized automatically when
+assigned.</p>
+<p>To set the mode for every client at once, use
+<a class="reference internal" href="../../core/server/#viser.ViserServer.camera_navigation_mode" title="viser.ViserServer.camera_navigation_mode"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ViserServer.camera_navigation_mode</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="viser.CameraHandle.trackpad_orbit_speed">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">trackpad_orbit_speed</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="headerlink" href="#viser.CameraHandle.trackpad_orbit_speed" title="Link to this definition">¶</a></dt>
+<dd><p>Multiplier for how fast two-finger scroll orbits this client’s camera
+in <code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.TRACKPAD</span></code>. Synchronized automatically when
+assigned.</p>
+<p>1.0 (default) orbits at mouse-drag speed: scrolling the viewport’s
+height turns the camera a full revolution. Use e.g. 0.5 if your
+touchpad feels too fast. Has no effect in <code class="docutils literal notranslate"><span class="pre">MOUSE</span></code> mode. To set it
+for every client at once, use
+<a class="reference internal" href="../../core/server/#viser.ViserServer.camera_trackpad_orbit_speed" title="viser.ViserServer.camera_trackpad_orbit_speed"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ViserServer.camera_trackpad_orbit_speed</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="viser.CameraHandle.trackpad_pan_speed">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">trackpad_pan_speed</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="headerlink" href="#viser.CameraHandle.trackpad_pan_speed" title="Link to this definition">¶</a></dt>
+<dd><p>Multiplier for how fast Shift + two-finger scroll pans this client’s
+camera in <code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.TRACKPAD</span></code>. Synchronized
+automatically when assigned.</p>
+<p>1.0 (default) pans at mouse-drag speed: the point under the cursor
+roughly follows the scroll distance. Has no effect in <code class="docutils literal notranslate"><span class="pre">MOUSE</span></code> mode.
+To set it for every client at once, use
+<a class="reference internal" href="../../core/server/#viser.ViserServer.camera_trackpad_pan_speed" title="viser.ViserServer.camera_trackpad_pan_speed"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ViserServer.camera_trackpad_pan_speed</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py property">
 <dt class="sig sig-object py" id="viser.CameraHandle.aspect">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">aspect</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="headerlink" href="#viser.CameraHandle.aspect" title="Link to this definition">¶</a></dt>
 <dd><p>Canvas width divided by height. Not assignable.</p>
@@ -585,6 +622,463 @@ never returns a frame.</p></li>
 
 </dd></dl>
 
+<section id="camera-navigation-mode">
+<h2>Camera Navigation Mode<a class="headerlink" href="#camera-navigation-mode" title="Link to this heading">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">viser.</span></span><span class="sig-name descname"><span class="pre">CameraNavigationMode</span></span><a class="reference internal" href="../../../_modules/viser/_viser/#CameraNavigationMode"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#viser.CameraNavigationMode" title="Link to this definition">¶</a></dt>
+<dd><p>How wheel / touchpad gestures move the camera. Set via
+<a class="reference internal" href="../../core/server/#viser.ViserServer.camera_navigation_mode" title="viser.ViserServer.camera_navigation_mode"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ViserServer.camera_navigation_mode</span></code></a> or
+<a class="reference internal" href="#viser.CameraHandle.navigation_mode" title="viser.CameraHandle.navigation_mode"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CameraHandle.navigation_mode</span></code></a>.</p>
+<p>Dragging and touch-screen gestures are the same in both modes.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.MOUSE">
+<span class="sig-name descname"><span class="pre">MOUSE</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'mouse'</span></em><a class="headerlink" href="#viser.CameraNavigationMode.MOUSE" title="Link to this definition">¶</a></dt>
+<dd><p>The scroll wheel dollies (default).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.TRACKPAD">
+<span class="sig-name descname"><span class="pre">TRACKPAD</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'trackpad'</span></em><a class="headerlink" href="#viser.CameraNavigationMode.TRACKPAD" title="Link to this definition">¶</a></dt>
+<dd><p>Two-finger scroll orbits, Shift + two-finger scroll pans, and pinch
+dollies. A physical mouse wheel then orbits too; Ctrl + wheel still
+dollies. Speeds are set by <code class="docutils literal notranslate"><span class="pre">trackpad_orbit_speed</span></code> and
+<code class="docutils literal notranslate"><span class="pre">trackpad_pan_speed</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.encode">
+<span class="sig-name descname"><span class="pre">encode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'utf-8'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">errors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'strict'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.encode" title="Link to this definition">¶</a></dt>
+<dd><p>Encode the string using the codec registered for encoding.</p>
+<dl class="simple">
+<dt>encoding</dt><dd><p>The encoding in which to encode the string.</p>
+</dd>
+<dt>errors</dt><dd><p>The error handling scheme to use for encoding errors.
+The default is ‘strict’ meaning that encoding errors raise a
+UnicodeEncodeError.  Other possible values are ‘ignore’, ‘replace’ and
+‘xmlcharrefreplace’ as well as any other name registered with
+codecs.register_error that can handle UnicodeEncodeErrors.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.replace">
+<span class="sig-name descname"><span class="pre">replace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">old</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">new</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">count</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">/</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.replace" title="Link to this definition">¶</a></dt>
+<dd><p>Return a copy with all occurrences of substring old replaced by new.</p>
+<blockquote>
+<div><dl class="simple">
+<dt>count</dt><dd><p>Maximum number of occurrences to replace.
+-1 (the default value) means replace all occurrences.</p>
+</dd>
+</dl>
+</div></blockquote>
+<p>If the optional argument count is given, only the first count occurrences are
+replaced.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.split">
+<span class="sig-name descname"><span class="pre">split</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxsplit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.split" title="Link to this definition">¶</a></dt>
+<dd><p>Return a list of the substrings in the string, using sep as the separator string.</p>
+<blockquote>
+<div><dl>
+<dt>sep</dt><dd><p>The separator used to split the string.</p>
+<p>When set to None (the default value), will split on any whitespace
+character (including n r t f and spaces) and will discard
+empty strings from the result.</p>
+</dd>
+<dt>maxsplit</dt><dd><p>Maximum number of splits.
+-1 (the default value) means no limit.</p>
+</dd>
+</dl>
+</div></blockquote>
+<p>Splitting starts at the front of the string and works to the end.</p>
+<p>Note, str.split() is mainly useful for data that has been intentionally
+delimited.  With natural text that includes punctuation, consider using
+the regular expression module.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.rsplit">
+<span class="sig-name descname"><span class="pre">rsplit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxsplit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.rsplit" title="Link to this definition">¶</a></dt>
+<dd><p>Return a list of the substrings in the string, using sep as the separator string.</p>
+<blockquote>
+<div><dl>
+<dt>sep</dt><dd><p>The separator used to split the string.</p>
+<p>When set to None (the default value), will split on any whitespace
+character (including n r t f and spaces) and will discard
+empty strings from the result.</p>
+</dd>
+<dt>maxsplit</dt><dd><p>Maximum number of splits.
+-1 (the default value) means no limit.</p>
+</dd>
+</dl>
+</div></blockquote>
+<p>Splitting starts at the end of the string and works to the front.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.join">
+<span class="sig-name descname"><span class="pre">join</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">iterable</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">/</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.join" title="Link to this definition">¶</a></dt>
+<dd><p>Concatenate any number of strings.</p>
+<p>The string whose method is called is inserted in between each given string.
+The result is returned as a new string.</p>
+<p>Example: ‘.’.join([‘ab’, ‘pq’, ‘rs’]) -&gt; ‘ab.pq.rs’</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.capitalize">
+<span class="sig-name descname"><span class="pre">capitalize</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.capitalize" title="Link to this definition">¶</a></dt>
+<dd><p>Return a capitalized version of the string.</p>
+<p>More specifically, make the first character have upper case and the rest lower
+case.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.casefold">
+<span class="sig-name descname"><span class="pre">casefold</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.casefold" title="Link to this definition">¶</a></dt>
+<dd><p>Return a version of the string suitable for caseless comparisons.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.title">
+<span class="sig-name descname"><span class="pre">title</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.title" title="Link to this definition">¶</a></dt>
+<dd><p>Return a version of the string where each word is titlecased.</p>
+<p>More specifically, words start with uppercased characters and all remaining
+cased characters have lower case.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.center">
+<span class="sig-name descname"><span class="pre">center</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fillchar</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'</span> <span class="pre">'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">/</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.center" title="Link to this definition">¶</a></dt>
+<dd><p>Return a centered string of length width.</p>
+<p>Padding is done using the specified fill character (default is a space).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.count">
+<span class="sig-name descname"><span class="pre">count</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sub</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">start</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">end</span></span></em><span class="optional">]</span><span class="optional">]</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#viser.CameraNavigationMode.count" title="Link to this definition">¶</a></dt>
+<dd><p>Return the number of non-overlapping occurrences of substring sub in
+string S[start:end].  Optional arguments start and end are
+interpreted as in slice notation.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.expandtabs">
+<span class="sig-name descname"><span class="pre">expandtabs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tabsize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.expandtabs" title="Link to this definition">¶</a></dt>
+<dd><p>Return a copy where all tab characters are expanded using spaces.</p>
+<p>If tabsize is not given, a tab size of 8 characters is assumed.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.find">
+<span class="sig-name descname"><span class="pre">find</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sub</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">start</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">end</span></span></em><span class="optional">]</span><span class="optional">]</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#viser.CameraNavigationMode.find" title="Link to this definition">¶</a></dt>
+<dd><p>Return the lowest index in S where substring sub is found,
+such that sub is contained within S[start:end].  Optional
+arguments start and end are interpreted as in slice notation.</p>
+<p>Return -1 on failure.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.partition">
+<span class="sig-name descname"><span class="pre">partition</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sep</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">/</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.partition" title="Link to this definition">¶</a></dt>
+<dd><p>Partition the string into three parts using the given separator.</p>
+<p>This will search for the separator in the string.  If the separator is found,
+returns a 3-tuple containing the part before the separator, the separator
+itself, and the part after it.</p>
+<p>If the separator is not found, returns a 3-tuple containing the original string
+and two empty strings.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.index">
+<span class="sig-name descname"><span class="pre">index</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sub</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">start</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">end</span></span></em><span class="optional">]</span><span class="optional">]</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#viser.CameraNavigationMode.index" title="Link to this definition">¶</a></dt>
+<dd><p>Return the lowest index in S where substring sub is found,
+such that sub is contained within S[start:end].  Optional
+arguments start and end are interpreted as in slice notation.</p>
+<p>Raises ValueError when the substring is not found.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.ljust">
+<span class="sig-name descname"><span class="pre">ljust</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fillchar</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'</span> <span class="pre">'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">/</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.ljust" title="Link to this definition">¶</a></dt>
+<dd><p>Return a left-justified string of length width.</p>
+<p>Padding is done using the specified fill character (default is a space).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.lower">
+<span class="sig-name descname"><span class="pre">lower</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.lower" title="Link to this definition">¶</a></dt>
+<dd><p>Return a copy of the string converted to lowercase.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.lstrip">
+<span class="sig-name descname"><span class="pre">lstrip</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chars</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">/</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.lstrip" title="Link to this definition">¶</a></dt>
+<dd><p>Return a copy of the string with leading whitespace removed.</p>
+<p>If chars is given and not None, remove characters in chars instead.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.rfind">
+<span class="sig-name descname"><span class="pre">rfind</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sub</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">start</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">end</span></span></em><span class="optional">]</span><span class="optional">]</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#viser.CameraNavigationMode.rfind" title="Link to this definition">¶</a></dt>
+<dd><p>Return the highest index in S where substring sub is found,
+such that sub is contained within S[start:end].  Optional
+arguments start and end are interpreted as in slice notation.</p>
+<p>Return -1 on failure.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.rindex">
+<span class="sig-name descname"><span class="pre">rindex</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sub</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">start</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">end</span></span></em><span class="optional">]</span><span class="optional">]</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#viser.CameraNavigationMode.rindex" title="Link to this definition">¶</a></dt>
+<dd><p>Return the highest index in S where substring sub is found,
+such that sub is contained within S[start:end].  Optional
+arguments start and end are interpreted as in slice notation.</p>
+<p>Raises ValueError when the substring is not found.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.rjust">
+<span class="sig-name descname"><span class="pre">rjust</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fillchar</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'</span> <span class="pre">'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">/</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.rjust" title="Link to this definition">¶</a></dt>
+<dd><p>Return a right-justified string of length width.</p>
+<p>Padding is done using the specified fill character (default is a space).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.rstrip">
+<span class="sig-name descname"><span class="pre">rstrip</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chars</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">/</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.rstrip" title="Link to this definition">¶</a></dt>
+<dd><p>Return a copy of the string with trailing whitespace removed.</p>
+<p>If chars is given and not None, remove characters in chars instead.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.rpartition">
+<span class="sig-name descname"><span class="pre">rpartition</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sep</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">/</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.rpartition" title="Link to this definition">¶</a></dt>
+<dd><p>Partition the string into three parts using the given separator.</p>
+<p>This will search for the separator in the string, starting at the end. If
+the separator is found, returns a 3-tuple containing the part before the
+separator, the separator itself, and the part after it.</p>
+<p>If the separator is not found, returns a 3-tuple containing two empty strings
+and the original string.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.splitlines">
+<span class="sig-name descname"><span class="pre">splitlines</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">keepends</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.splitlines" title="Link to this definition">¶</a></dt>
+<dd><p>Return a list of the lines in the string, breaking at line boundaries.</p>
+<p>Line breaks are not included in the resulting list unless keepends is given and
+true.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.strip">
+<span class="sig-name descname"><span class="pre">strip</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chars</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">/</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.strip" title="Link to this definition">¶</a></dt>
+<dd><p>Return a copy of the string with leading and trailing whitespace removed.</p>
+<p>If chars is given and not None, remove characters in chars instead.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.swapcase">
+<span class="sig-name descname"><span class="pre">swapcase</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.swapcase" title="Link to this definition">¶</a></dt>
+<dd><p>Convert uppercase characters to lowercase and lowercase characters to uppercase.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.translate">
+<span class="sig-name descname"><span class="pre">translate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">table</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">/</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.translate" title="Link to this definition">¶</a></dt>
+<dd><p>Replace each character in the string using the given translation table.</p>
+<blockquote>
+<div><dl class="simple">
+<dt>table</dt><dd><p>Translation table, which must be a mapping of Unicode ordinals to
+Unicode ordinals, strings, or None.</p>
+</dd>
+</dl>
+</div></blockquote>
+<p>The table must implement lookup/indexing via __getitem__, for instance a
+dictionary or list.  If this operation raises LookupError, the character is
+left untouched.  Characters mapped to None are deleted.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.upper">
+<span class="sig-name descname"><span class="pre">upper</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.upper" title="Link to this definition">¶</a></dt>
+<dd><p>Return a copy of the string converted to uppercase.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.startswith">
+<span class="sig-name descname"><span class="pre">startswith</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">prefix</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">start</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">end</span></span></em><span class="optional">]</span><span class="optional">]</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="headerlink" href="#viser.CameraNavigationMode.startswith" title="Link to this definition">¶</a></dt>
+<dd><p>Return True if S starts with the specified prefix, False otherwise.
+With optional start, test S beginning at that position.
+With optional end, stop comparing S at that position.
+prefix can also be a tuple of strings to try.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.endswith">
+<span class="sig-name descname"><span class="pre">endswith</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">suffix</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">start</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">end</span></span></em><span class="optional">]</span><span class="optional">]</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="headerlink" href="#viser.CameraNavigationMode.endswith" title="Link to this definition">¶</a></dt>
+<dd><p>Return True if S ends with the specified suffix, False otherwise.
+With optional start, test S beginning at that position.
+With optional end, stop comparing S at that position.
+suffix can also be a tuple of strings to try.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.removeprefix">
+<span class="sig-name descname"><span class="pre">removeprefix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">prefix</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">/</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.removeprefix" title="Link to this definition">¶</a></dt>
+<dd><p>Return a str with the given prefix string removed if present.</p>
+<p>If the string starts with the prefix string, return string[len(prefix):].
+Otherwise, return a copy of the original string.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.removesuffix">
+<span class="sig-name descname"><span class="pre">removesuffix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">suffix</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">/</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.removesuffix" title="Link to this definition">¶</a></dt>
+<dd><p>Return a str with the given suffix string removed if present.</p>
+<p>If the string ends with the suffix string and that suffix is not empty,
+return string[:-len(suffix)]. Otherwise, return a copy of the original
+string.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.isascii">
+<span class="sig-name descname"><span class="pre">isascii</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.isascii" title="Link to this definition">¶</a></dt>
+<dd><p>Return True if all characters in the string are ASCII, False otherwise.</p>
+<p>ASCII characters have code points in the range U+0000-U+007F.
+Empty string is ASCII too.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.islower">
+<span class="sig-name descname"><span class="pre">islower</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.islower" title="Link to this definition">¶</a></dt>
+<dd><p>Return True if the string is a lowercase string, False otherwise.</p>
+<p>A string is lowercase if all cased characters in the string are lowercase and
+there is at least one cased character in the string.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.isupper">
+<span class="sig-name descname"><span class="pre">isupper</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.isupper" title="Link to this definition">¶</a></dt>
+<dd><p>Return True if the string is an uppercase string, False otherwise.</p>
+<p>A string is uppercase if all cased characters in the string are uppercase and
+there is at least one cased character in the string.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.istitle">
+<span class="sig-name descname"><span class="pre">istitle</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.istitle" title="Link to this definition">¶</a></dt>
+<dd><p>Return True if the string is a title-cased string, False otherwise.</p>
+<p>In a title-cased string, upper- and title-case characters may only
+follow uncased characters and lowercase characters only cased ones.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.isspace">
+<span class="sig-name descname"><span class="pre">isspace</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.isspace" title="Link to this definition">¶</a></dt>
+<dd><p>Return True if the string is a whitespace string, False otherwise.</p>
+<p>A string is whitespace if all characters in the string are whitespace and there
+is at least one character in the string.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.isdecimal">
+<span class="sig-name descname"><span class="pre">isdecimal</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.isdecimal" title="Link to this definition">¶</a></dt>
+<dd><p>Return True if the string is a decimal string, False otherwise.</p>
+<p>A string is a decimal string if all characters in the string are decimal and
+there is at least one character in the string.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.isdigit">
+<span class="sig-name descname"><span class="pre">isdigit</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.isdigit" title="Link to this definition">¶</a></dt>
+<dd><p>Return True if the string is a digit string, False otherwise.</p>
+<p>A string is a digit string if all characters in the string are digits and there
+is at least one character in the string.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.isnumeric">
+<span class="sig-name descname"><span class="pre">isnumeric</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.isnumeric" title="Link to this definition">¶</a></dt>
+<dd><p>Return True if the string is a numeric string, False otherwise.</p>
+<p>A string is numeric if all characters in the string are numeric and there is at
+least one character in the string.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.isalpha">
+<span class="sig-name descname"><span class="pre">isalpha</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.isalpha" title="Link to this definition">¶</a></dt>
+<dd><p>Return True if the string is an alphabetic string, False otherwise.</p>
+<p>A string is alphabetic if all characters in the string are alphabetic and there
+is at least one character in the string.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.isalnum">
+<span class="sig-name descname"><span class="pre">isalnum</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.isalnum" title="Link to this definition">¶</a></dt>
+<dd><p>Return True if the string is an alpha-numeric string, False otherwise.</p>
+<p>A string is alpha-numeric if all characters in the string are alpha-numeric and
+there is at least one character in the string.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.isidentifier">
+<span class="sig-name descname"><span class="pre">isidentifier</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.isidentifier" title="Link to this definition">¶</a></dt>
+<dd><p>Return True if the string is a valid Python identifier, False otherwise.</p>
+<p>Call keyword.iskeyword(s) to test whether string s is a reserved identifier,
+such as “def” or “class”.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.isprintable">
+<span class="sig-name descname"><span class="pre">isprintable</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.isprintable" title="Link to this definition">¶</a></dt>
+<dd><p>Return True if all characters in the string are printable, False otherwise.</p>
+<p>A character is printable if repr() may use it in its output.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.zfill">
+<span class="sig-name descname"><span class="pre">zfill</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">/</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.zfill" title="Link to this definition">¶</a></dt>
+<dd><p>Pad a numeric string with zeros on the left, to fill a field of the given width.</p>
+<p>The string is never truncated.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.format">
+<span class="sig-name descname"><span class="pre">format</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#viser.CameraNavigationMode.format" title="Link to this definition">¶</a></dt>
+<dd><p>Return a formatted version of S, using substitutions from args and kwargs.
+The substitutions are identified by braces (‘{’ and ‘}’).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.format_map">
+<span class="sig-name descname"><span class="pre">format_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mapping</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#viser.CameraNavigationMode.format_map" title="Link to this definition">¶</a></dt>
+<dd><p>Return a formatted version of S, using substitutions from mapping.
+The substitutions are identified by braces (‘{’ and ‘}’).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.maketrans">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">maketrans</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.maketrans" title="Link to this definition">¶</a></dt>
+<dd><p>Return a translation table usable for str.translate().</p>
+<p>If there is only one argument, it must be a dictionary mapping Unicode
+ordinals (integers) or characters to Unicode ordinals, strings or None.
+Character keys will be then converted to ordinals.
+If there are two arguments, they must be strings of equal length, and
+in the resulting dictionary, each character in x will be mapped to the
+character at the same position in y. If there is a third argument, it
+must be a string, whose characters will be mapped to None in the result.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="viser.CameraNavigationMode.__dir__">
+<span class="sig-name descname"><span class="pre">__dir__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#viser.CameraNavigationMode.__dir__" title="Link to this definition">¶</a></dt>
+<dd><p>Returns public methods and other interesting attributes.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
 <section id="initial-camera-configuration">
 <h2>Initial Camera Configuration<a class="headerlink" href="#initial-camera-configuration" title="Link to this heading">¶</a></h2>
 <dl class="py class">
@@ -725,6 +1219,9 @@ per-client camera control.</p>
 <li><a class="reference internal" href="#viser.CameraHandle.far"><code class="docutils literal notranslate"><span class="pre">CameraHandle.far</span></code></a></li>
 <li><a class="reference internal" href="#viser.CameraHandle.min_orbit_distance"><code class="docutils literal notranslate"><span class="pre">CameraHandle.min_orbit_distance</span></code></a></li>
 <li><a class="reference internal" href="#viser.CameraHandle.max_orbit_distance"><code class="docutils literal notranslate"><span class="pre">CameraHandle.max_orbit_distance</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraHandle.navigation_mode"><code class="docutils literal notranslate"><span class="pre">CameraHandle.navigation_mode</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraHandle.trackpad_orbit_speed"><code class="docutils literal notranslate"><span class="pre">CameraHandle.trackpad_orbit_speed</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraHandle.trackpad_pan_speed"><code class="docutils literal notranslate"><span class="pre">CameraHandle.trackpad_pan_speed</span></code></a></li>
 <li><a class="reference internal" href="#viser.CameraHandle.aspect"><code class="docutils literal notranslate"><span class="pre">CameraHandle.aspect</span></code></a></li>
 <li><a class="reference internal" href="#viser.CameraHandle.image_height"><code class="docutils literal notranslate"><span class="pre">CameraHandle.image_height</span></code></a></li>
 <li><a class="reference internal" href="#viser.CameraHandle.image_width"><code class="docutils literal notranslate"><span class="pre">CameraHandle.image_width</span></code></a></li>
@@ -733,6 +1230,62 @@ per-client camera control.</p>
 <li><a class="reference internal" href="#viser.CameraHandle.up_direction"><code class="docutils literal notranslate"><span class="pre">CameraHandle.up_direction</span></code></a></li>
 <li><a class="reference internal" href="#viser.CameraHandle.on_update"><code class="docutils literal notranslate"><span class="pre">CameraHandle.on_update()</span></code></a></li>
 <li><a class="reference internal" href="#viser.CameraHandle.get_render"><code class="docutils literal notranslate"><span class="pre">CameraHandle.get_render()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#camera-navigation-mode">Camera Navigation Mode</a><ul>
+<li><a class="reference internal" href="#viser.CameraNavigationMode"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode</span></code></a><ul>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.MOUSE"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.MOUSE</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.TRACKPAD"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.TRACKPAD</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.encode"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.encode()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.replace"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.replace()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.split"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.split()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.rsplit"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.rsplit()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.join"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.join()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.capitalize"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.capitalize()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.casefold"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.casefold()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.title"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.title()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.center"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.center()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.count"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.count()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.expandtabs"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.expandtabs()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.find"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.find()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.partition"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.partition()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.index"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.index()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.ljust"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.ljust()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.lower"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.lower()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.lstrip"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.lstrip()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.rfind"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.rfind()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.rindex"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.rindex()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.rjust"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.rjust()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.rstrip"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.rstrip()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.rpartition"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.rpartition()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.splitlines"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.splitlines()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.strip"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.strip()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.swapcase"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.swapcase()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.translate"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.translate()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.upper"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.upper()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.startswith"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.startswith()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.endswith"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.endswith()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.removeprefix"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.removeprefix()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.removesuffix"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.removesuffix()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.isascii"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.isascii()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.islower"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.islower()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.isupper"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.isupper()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.istitle"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.istitle()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.isspace"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.isspace()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.isdecimal"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.isdecimal()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.isdigit"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.isdigit()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.isnumeric"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.isnumeric()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.isalpha"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.isalpha()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.isalnum"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.isalnum()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.isidentifier"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.isidentifier()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.isprintable"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.isprintable()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.zfill"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.zfill()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.format"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.format()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.format_map"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.format_map()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.maketrans"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.maketrans()</span></code></a></li>
+<li><a class="reference internal" href="#viser.CameraNavigationMode.__dir__"><code class="docutils literal notranslate"><span class="pre">CameraNavigationMode.__dir__()</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li><a class="reference internal" href="#initial-camera-configuration">Initial Camera Configuration</a><ul>

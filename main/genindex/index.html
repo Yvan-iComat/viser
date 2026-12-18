@@ -339,6 +339,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../examples/interaction/gui_in_scene/">3D GUI elements</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../examples/interaction/scene_node_drag/">Scene-node drag events with rigid-body physics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../examples/interaction/batched_scene_node_drag/">Drag events on batched scene nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/interaction/trackpad_navigation/">Trackpad navigation</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/demos/">Demos</a><input class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><div class="visually-hidden">Toggle navigation of Demos</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
@@ -433,6 +434,8 @@
   <h2>_</h2>
   <table style="width: 100%" class="indextable genindextable"><tr>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.__dir__">__dir__() (viser.CameraNavigationMode method)</a>
+</li>
         <li><a href="../api/auxiliary/transforms/#viser.transforms.MatrixLieGroup.__init_subclass__">__init_subclass__() (viser.transforms.MatrixLieGroup class method)</a>
 
         <ul>
@@ -2975,6 +2978,8 @@
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.CAMERA_MINUS">CAMERA_MINUS (viser.Icon attribute)</a>
 </li>
+        <li><a href="../api/core/server/#viser.ViserServer.camera_navigation_mode">camera_navigation_mode (viser.ViserServer property)</a>
+</li>
         <li><a href="../api/advanced/icons/#viser.Icon.CAMERA_OFF">CAMERA_OFF (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.CAMERA_PAUSE">CAMERA_PAUSE (viser.Icon attribute)</a>
@@ -2995,6 +3000,10 @@
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.CAMERA_STAR">CAMERA_STAR (viser.Icon attribute)</a>
 </li>
+        <li><a href="../api/core/server/#viser.ViserServer.camera_trackpad_orbit_speed">camera_trackpad_orbit_speed (viser.ViserServer property)</a>
+</li>
+        <li><a href="../api/core/server/#viser.ViserServer.camera_trackpad_pan_speed">camera_trackpad_pan_speed (viser.ViserServer property)</a>
+</li>
         <li><a href="../api/advanced/icons/#viser.Icon.CAMERA_UP">CAMERA_UP (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.CAMERA_X">CAMERA_X (viser.Icon attribute)</a>
@@ -3002,6 +3011,8 @@
         <li><a href="../api/handles/scene_handles/#viser.CameraFrustumHandle">CameraFrustumHandle (class in viser)</a>
 </li>
         <li><a href="../api/handles/camera_handles/#viser.CameraHandle">CameraHandle (class in viser)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode">CameraNavigationMode (class in viser)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.CAMPER">CAMPER (viser.Icon attribute)</a>
 </li>
@@ -3029,6 +3040,8 @@
           <li><a href="../api/advanced/uplot/#viser.uplot.Series_Points.cap">(viser.uplot.Series_Points attribute)</a>
 </li>
         </ul></li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.capitalize">capitalize() (viser.CameraNavigationMode method)</a>
+</li>
         <li><a href="../api/advanced/icons/#viser.Icon.CAPSULE">CAPSULE (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.CAPSULE_HORIZONTAL">CAPSULE_HORIZONTAL (viser.Icon attribute)</a>
@@ -3074,6 +3087,8 @@
         <li><a href="../api/advanced/icons/#viser.Icon.CARROT">CARROT (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.CARROT_OFF">CARROT_OFF (viser.Icon attribute)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.casefold">casefold() (viser.CameraNavigationMode method)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.CASH">CASH (viser.Icon attribute)</a>
 </li>
@@ -3144,6 +3159,8 @@
         <li><a href="../api/handles/scene_handles/#viser.GridHandle.cell_size">cell_size (viser.GridHandle attribute)</a>
 </li>
         <li><a href="../api/handles/scene_handles/#viser.GridHandle.cell_thickness">cell_thickness (viser.GridHandle attribute)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.center">center() (viser.CameraNavigationMode method)</a>
 </li>
         <li><a href="../api/handles/scene_handles/#viser.GaussianSplatHandle.centers">centers (viser.GaussianSplatHandle property)</a>
 </li>
@@ -4098,6 +4115,8 @@
         <li><a href="../api/advanced/icons/#viser.Icon.CORNER_UP_RIGHT">CORNER_UP_RIGHT (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.CORNER_UP_RIGHT_DOUBLE">CORNER_UP_RIGHT_DOUBLE (viser.Icon attribute)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.count">count() (viser.CameraNavigationMode method)</a>
 </li>
         <li><a href="../api/handles/scene_handles/#viser.GaussianSplatHandle.covariances">covariances (viser.GaussianSplatHandle property)</a>
 </li>
@@ -5245,9 +5264,13 @@
 </li>
         <li><a href="../api/core/scene_api/#viser.SceneApi.enable_default_lights">enable_default_lights() (viser.SceneApi method)</a>
 </li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.encode">encode() (viser.CameraNavigationMode method)</a>
+</li>
         <li><a href="../api/advanced/events/#viser.SceneNodeDragEvent.end_position">end_position (viser.SceneNodeDragEvent attribute)</a>
 </li>
         <li><a href="../api/advanced/events/#viser.SceneNodeDragEvent.end_screen_pos">end_screen_pos (viser.SceneNodeDragEvent attribute)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.endswith">endswith() (viser.CameraNavigationMode method)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.ENGINE">ENGINE (viser.Icon attribute)</a>
 </li>
@@ -5325,6 +5348,8 @@
           <li><a href="../api/handles/gui_handles/#viser.GuiFormHandle.expand_by_default">(viser.GuiFormHandle attribute)</a>
 </li>
         </ul></li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.expandtabs">expandtabs() (viser.CameraNavigationMode method)</a>
+</li>
         <li><a href="../api/advanced/icons/#viser.Icon.EXPLICIT">EXPLICIT (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.EXPLICIT_OFF">EXPLICIT_OFF (viser.Icon attribute)</a>
@@ -5619,6 +5644,8 @@
 </li>
         <li><a href="../api/advanced/uplot/#viser.uplot.Cursor_Sync.filters">filters (viser.uplot.Cursor_Sync attribute)</a>
 </li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.find">find() (viser.CameraNavigationMode method)</a>
+</li>
         <li><a href="../api/advanced/icons/#viser.Icon.FINGERPRINT">FINGERPRINT (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.FINGERPRINT_OFF">FINGERPRINT_OFF (viser.Icon attribute)</a>
@@ -5825,6 +5852,8 @@
           <li><a href="../api/handles/scene_handles/#viser.ImageHandle.format">(viser.ImageHandle property)</a>
 </li>
         </ul></li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.format">format() (viser.CameraNavigationMode method)</a>
+</li>
         <li><a href="../api/auxiliary/extras/#viser.extras.AnthropicBackend.format_error">format_error() (viser.extras.AnthropicBackend method)</a>
 
         <ul>
@@ -5833,6 +5862,8 @@
           <li><a href="../api/auxiliary/extras/#viser.extras.LlmBackend.format_error">(viser.extras.LlmBackend method)</a>
 </li>
         </ul></li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.format_map">format_map() (viser.CameraNavigationMode method)</a>
+</li>
         <li><a href="../api/advanced/icons/#viser.Icon.FORMS">FORMS (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.FOUNTAIN">FOUNTAIN (viser.Icon attribute)</a>
@@ -6825,8 +6856,12 @@
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.INDENT_INCREASE">INDENT_INCREASE (viser.Icon attribute)</a>
 </li>
-        <li><a href="../api/auxiliary/extras/#viser.extras.GeminiFileSearch.index">index() (viser.extras.GeminiFileSearch method)</a>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.index">index() (viser.CameraNavigationMode method)</a>
+
+        <ul>
+          <li><a href="../api/auxiliary/extras/#viser.extras.GeminiFileSearch.index">(viser.extras.GeminiFileSearch method)</a>
 </li>
+        </ul></li>
         <li><a href="../api/auxiliary/extras/#viser.extras.GeminiFileSearch.index_folder">index_folder() (viser.extras.GeminiFileSearch method)</a>
 </li>
         <li><a href="../api/handles/scene_handles/#viser.GridHandle.infinite_grid">infinite_grid (viser.GridHandle attribute)</a>
@@ -6839,8 +6874,6 @@
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.INFO_CIRCLE_FILLED">INFO_CIRCLE_FILLED (viser.Icon attribute)</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="../api/advanced/icons/#viser.Icon.INFO_HEXAGON">INFO_HEXAGON (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.INFO_HEXAGON_FILLED">INFO_HEXAGON_FILLED (viser.Icon attribute)</a>
@@ -6851,6 +6884,8 @@
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.INFO_SMALL">INFO_SMALL (viser.Icon attribute)</a>
 </li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="../api/advanced/icons/#viser.Icon.INFO_SQUARE">INFO_SQUARE (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.INFO_SQUARE_FILLED">INFO_SQUARE_FILLED (viser.Icon attribute)</a>
@@ -6961,7 +6996,31 @@
 </li>
         <li><a href="../api/advanced/chat/#viser.ChatAttachment.is_image">is_image (viser.ChatAttachment property)</a>
 </li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.isalnum">isalnum() (viser.CameraNavigationMode method)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.isalpha">isalpha() (viser.CameraNavigationMode method)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.isascii">isascii() (viser.CameraNavigationMode method)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.isdecimal">isdecimal() (viser.CameraNavigationMode method)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.isdigit">isdigit() (viser.CameraNavigationMode method)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.isidentifier">isidentifier() (viser.CameraNavigationMode method)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.islower">islower() (viser.CameraNavigationMode method)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.isnumeric">isnumeric() (viser.CameraNavigationMode method)</a>
+</li>
         <li><a href="../api/advanced/uplot/#viser.uplot.Legend.isolate">isolate (viser.uplot.Legend attribute)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.isprintable">isprintable() (viser.CameraNavigationMode method)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.isspace">isspace() (viser.CameraNavigationMode method)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.istitle">istitle() (viser.CameraNavigationMode method)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.isupper">isupper() (viser.CameraNavigationMode method)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.ITALIC">ITALIC (viser.Icon attribute)</a>
 </li>
@@ -6979,9 +7038,11 @@
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.JEWISH_STAR">JEWISH_STAR (viser.Icon attribute)</a>
 </li>
+        <li><a href="../api/advanced/icons/#viser.Icon.JEWISH_STAR_FILLED">JEWISH_STAR_FILLED (viser.Icon attribute)</a>
+</li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
-        <li><a href="../api/advanced/icons/#viser.Icon.JEWISH_STAR_FILLED">JEWISH_STAR_FILLED (viser.Icon attribute)</a>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.join">join() (viser.CameraNavigationMode method)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.JPG">JPG (viser.Icon attribute)</a>
 </li>
@@ -7279,10 +7340,10 @@
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.LETTER_O">LETTER_O (viser.Icon attribute)</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="../api/advanced/icons/#viser.Icon.LETTER_P">LETTER_P (viser.Icon attribute)</a>
 </li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="../api/advanced/icons/#viser.Icon.LETTER_Q">LETTER_Q (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.LETTER_R">LETTER_R (viser.Icon attribute)</a>
@@ -7368,6 +7429,8 @@
         <li><a href="../api/advanced/icons/#viser.Icon.LIVE_PHOTO_OFF">LIVE_PHOTO_OFF (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.LIVE_VIEW">LIVE_VIEW (viser.Icon attribute)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.ljust">ljust() (viser.CameraNavigationMode method)</a>
 </li>
         <li><a href="../api/auxiliary/extras/#viser.extras.LlmBackend">LlmBackend (class in viser.extras)</a>
 </li>
@@ -7511,6 +7574,10 @@
           <li><a href="../api/handles/camera_handles/#viser.InitialCameraConfig.look_at">(viser.InitialCameraConfig property)</a>
 </li>
         </ul></li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.lower">lower() (viser.CameraNavigationMode method)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.lstrip">lstrip() (viser.CameraNavigationMode method)</a>
+</li>
         <li><a href="../api/advanced/icons/#viser.Icon.LUGGAGE">LUGGAGE (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.LUGGAGE_OFF">LUGGAGE_OFF (viser.Icon attribute)</a>
@@ -7596,6 +7663,8 @@
         <li><a href="../api/core/gui_api/#viser.GuiApi.main_panel">main_panel (viser.GuiApi property)</a>
 </li>
         <li><a href="../api/handles/gui_handles/#viser.MainPanelHandle">MainPanelHandle (class in viser)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.maketrans">maketrans() (viser.CameraNavigationMode static method)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.MAN">MAN (viser.Icon attribute)</a>
 </li>
@@ -8256,8 +8325,12 @@
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.MOUNTAIN_OFF">MOUNTAIN_OFF (viser.Icon attribute)</a>
 </li>
-        <li><a href="../api/advanced/icons/#viser.Icon.MOUSE">MOUSE (viser.Icon attribute)</a>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.MOUSE">MOUSE (viser.CameraNavigationMode attribute)</a>
+
+        <ul>
+          <li><a href="../api/advanced/icons/#viser.Icon.MOUSE">(viser.Icon attribute)</a>
 </li>
+        </ul></li>
         <li><a href="../api/advanced/icons/#viser.Icon.MOUSE_2">MOUSE_2 (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.MOUSE_OFF">MOUSE_OFF (viser.Icon attribute)</a>
@@ -8395,6 +8468,8 @@
         <li><a href="../api/advanced/icons/#viser.Icon.NAVIGATION">NAVIGATION (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.NAVIGATION_FILLED">NAVIGATION_FILLED (viser.Icon attribute)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraHandle.navigation_mode">navigation_mode (viser.CameraHandle property)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.NAVIGATION_NORTH">NAVIGATION_NORTH (viser.Icon attribute)</a>
 </li>
@@ -8877,6 +8952,8 @@
         <li><a href="../api/advanced/icons/#viser.Icon.PARKING">PARKING (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.PARKING_OFF">PARKING_OFF (viser.Icon attribute)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.partition">partition() (viser.CameraNavigationMode method)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.PASSWORD">PASSWORD (viser.Icon attribute)</a>
 </li>
@@ -9778,8 +9855,6 @@
         </ul></li>
         <li><a href="../api/handles/gui_handles/#viser.GuiGalleryHandle.remove_block">remove_block() (viser.GuiGalleryHandle method)</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="../api/core/scene_api/#viser.SceneApi.remove_by_name">remove_by_name() (viser.SceneApi method)</a>
 </li>
         <li><a href="../api/handles/scene_handles/#viser.BatchedAxesHandle.remove_click_callback">remove_click_callback() (viser.BatchedAxesHandle method)</a>
@@ -9812,6 +9887,8 @@
           <li><a href="../api/core/scene_api/#viser.SceneApi.remove_click_callback">(viser.SceneApi method)</a>
 </li>
         </ul></li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="../api/handles/scene_handles/#viser.BatchedAxesHandle.remove_drag_callback">remove_drag_callback() (viser.BatchedAxesHandle method)</a>
 
         <ul>
@@ -9884,6 +9961,10 @@
           <li><a href="../api/handles/gui_handles/#viser.GuiTabHandle.removed">(viser.GuiTabHandle attribute)</a>
 </li>
         </ul></li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.removeprefix">removeprefix() (viser.CameraNavigationMode method)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.removesuffix">removesuffix() (viser.CameraNavigationMode method)</a>
+</li>
         <li><a href="../api/handles/gui_handles/#viser.GuiChatHandle.rename_conversation">rename_conversation() (viser.GuiChatHandle method)</a>
 </li>
         <li><a href="../api/handles/scene_handles/#viser.ImageHandle.render_height">render_height (viser.ImageHandle attribute)</a>
@@ -9897,6 +9978,8 @@
         <li><a href="../api/advanced/icons/#viser.Icon.REPEAT_ONCE">REPEAT_ONCE (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.REPLACE">REPLACE (viser.Icon attribute)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.replace">replace() (viser.CameraNavigationMode method)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.REPLACE_FILLED">REPLACE_FILLED (viser.Icon attribute)</a>
 </li>
@@ -9960,17 +10043,23 @@
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.REWIND_FORWARD_60">REWIND_FORWARD_60 (viser.Icon attribute)</a>
 </li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.rfind">rfind() (viser.CameraNavigationMode method)</a>
+</li>
         <li><a href="../api/auxiliary/extras/#viser.extras.Record3dFrame.rgb">rgb (viser.extras.Record3dFrame attribute)</a>
 </li>
         <li><a href="../api/handles/scene_handles/#viser.GaussianSplatHandle.rgbs">rgbs (viser.GaussianSplatHandle property)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.RIBBON_HEALTH">RIBBON_HEALTH (viser.Icon attribute)</a>
 </li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.rindex">rindex() (viser.CameraNavigationMode method)</a>
+</li>
         <li><a href="../api/advanced/icons/#viser.Icon.RINGS">RINGS (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.RIPPLE">RIPPLE (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.RIPPLE_OFF">RIPPLE_OFF (viser.Icon attribute)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.rjust">rjust() (viser.CameraNavigationMode method)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.ROAD">ROAD (viser.Icon attribute)</a>
 </li>
@@ -10062,7 +10151,13 @@
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.ROW_REMOVE">ROW_REMOVE (viser.Icon attribute)</a>
 </li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.rpartition">rpartition() (viser.CameraNavigationMode method)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.rsplit">rsplit() (viser.CameraNavigationMode method)</a>
+</li>
         <li><a href="../api/advanced/icons/#viser.Icon.RSS">RSS (viser.Icon attribute)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.rstrip">rstrip() (viser.CameraNavigationMode method)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.RUBBER_STAMP">RUBBER_STAMP (viser.Icon attribute)</a>
 </li>
@@ -10756,8 +10851,6 @@
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.SORT_DESCENDING_NUMBERS">SORT_DESCENDING_NUMBERS (viser.Icon attribute)</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="../api/advanced/icons/#viser.Icon.SORT_Z_A">SORT_Z_A (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/uplot/#viser.uplot.Series.sorted">sorted (viser.uplot.Series attribute)</a>
@@ -10766,6 +10859,8 @@
           <li><a href="../api/advanced/uplot/#viser.uplot.Series_Facet.sorted">(viser.uplot.Series_Facet attribute)</a>
 </li>
         </ul></li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="../api/advanced/icons/#viser.Icon.SOS">SOS (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.SOUP">SOUP (viser.Icon attribute)</a>
@@ -10831,6 +10926,10 @@
         <li><a href="../api/handles/scene_handles/#viser.SplineCatmullRomHandle">SplineCatmullRomHandle (class in viser)</a>
 </li>
         <li><a href="../api/handles/scene_handles/#viser.SplineCubicBezierHandle">SplineCubicBezierHandle (class in viser)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.split">split() (viser.CameraNavigationMode method)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.splitlines">splitlines() (viser.CameraNavigationMode method)</a>
 </li>
         <li><a href="../api/advanced/uplot/#viser.uplot.Axis.splits">splits (viser.uplot.Axis attribute)</a>
 </li>
@@ -11254,6 +11353,8 @@
 </li>
         <li><a href="../api/advanced/events/#viser.SceneNodeDragEvent.start_screen_pos">start_screen_pos (viser.SceneNodeDragEvent attribute)</a>
 </li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.startswith">startswith() (viser.CameraNavigationMode method)</a>
+</li>
         <li><a href="../api/auxiliary/infrastructure/#viser.infra.StateSerializer">StateSerializer (class in viser.infra)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.STATUS_CHANGE">STATUS_CHANGE (viser.Icon attribute)</a>
@@ -11322,6 +11423,8 @@
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.STRIKETHROUGH">STRIKETHROUGH (viser.Icon attribute)</a>
 </li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.strip">strip() (viser.CameraNavigationMode method)</a>
+</li>
         <li><a href="../api/advanced/uplot/#viser.uplot.Axis.stroke">stroke (viser.uplot.Axis attribute)</a>
 
         <ul>
@@ -11387,6 +11490,8 @@
         <li><a href="../api/advanced/icons/#viser.Icon.SUPERSCRIPT">SUPERSCRIPT (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.SVG">SVG (viser.Icon attribute)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.swapcase">swapcase() (viser.CameraNavigationMode method)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.SWIMMING">SWIMMING (viser.Icon attribute)</a>
 </li>
@@ -11664,14 +11769,14 @@
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.TIME_DURATION_15">TIME_DURATION_15 (viser.Icon attribute)</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="../api/advanced/icons/#viser.Icon.TIME_DURATION_30">TIME_DURATION_30 (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.TIME_DURATION_45">TIME_DURATION_45 (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.TIME_DURATION_5">TIME_DURATION_5 (viser.Icon attribute)</a>
 </li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="../api/advanced/icons/#viser.Icon.TIME_DURATION_60">TIME_DURATION_60 (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.TIME_DURATION_90">TIME_DURATION_90 (viser.Icon attribute)</a>
@@ -11706,6 +11811,8 @@
           <li><a href="../api/handles/client_handles/#viser.NotificationHandle.title">(viser.NotificationHandle attribute)</a>
 </li>
         </ul></li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.title">title() (viser.CameraNavigationMode method)</a>
+</li>
         <li><a href="../api/advanced/events/#viser.TitlebarButtonEvent">TitlebarButtonEvent (class in viser)</a>
 </li>
         <li><a href="../api/handles/gui_handles/#viser.TitlebarButtonHandle">TitlebarButtonHandle (class in viser)</a>
@@ -11788,6 +11895,12 @@
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.TRACK">TRACK (viser.Icon attribute)</a>
 </li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.TRACKPAD">TRACKPAD (viser.CameraNavigationMode attribute)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraHandle.trackpad_orbit_speed">trackpad_orbit_speed (viser.CameraHandle property)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraHandle.trackpad_pan_speed">trackpad_pan_speed (viser.CameraHandle property)</a>
+</li>
         <li><a href="../api/advanced/icons/#viser.Icon.TRACTOR">TRACTOR (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.TRADEMARK">TRADEMARK (viser.Icon attribute)</a>
@@ -11821,6 +11934,8 @@
         <li><a href="../api/advanced/icons/#viser.Icon.TRANSITION_RIGHT">TRANSITION_RIGHT (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.TRANSITION_TOP">TRANSITION_TOP (viser.Icon attribute)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.translate">translate() (viser.CameraNavigationMode method)</a>
 </li>
         <li><a href="../api/auxiliary/transforms/#viser.transforms.SE2.translation">translation() (viser.transforms.SE2 method)</a>
 
@@ -11991,6 +12106,8 @@
         <li><a href="../api/advanced/icons/#viser.Icon.UPLOAD">UPLOAD (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/handles/gui_handles/#viser.UploadedFile">UploadedFile (class in viser)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.upper">upper() (viser.CameraNavigationMode method)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.URGENT">URGENT (viser.Icon attribute)</a>
 </li>
@@ -12749,6 +12866,8 @@
         <li><a href="../api/advanced/icons/#viser.Icon.ZEPPELIN">ZEPPELIN (viser.Icon attribute)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.ZEPPELIN_OFF">ZEPPELIN_OFF (viser.Icon attribute)</a>
+</li>
+        <li><a href="../api/handles/camera_handles/#viser.CameraNavigationMode.zfill">zfill() (viser.CameraNavigationMode method)</a>
 </li>
         <li><a href="../api/advanced/icons/#viser.Icon.ZIP">ZIP (viser.Icon attribute)</a>
 </li>

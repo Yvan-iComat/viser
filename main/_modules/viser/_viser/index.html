@@ -340,6 +340,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../examples/interaction/gui_in_scene/">3D GUI elements</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../examples/interaction/scene_node_drag/">Scene-node drag events with rigid-body physics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../examples/interaction/batched_scene_node_drag/">Drag events on batched scene nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/interaction/trackpad_navigation/">Trackpad navigation</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/demos/">Demos</a><input class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><div class="visually-hidden">Toggle navigation of Demos</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
@@ -431,6 +432,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">atexit</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">dataclasses</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">enum</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">mimetypes</span>
@@ -579,6 +581,27 @@
 
 
 
+<div class="viewcode-block" id="CameraNavigationMode">
+<a class="viewcode-back" href="../../../api/handles/camera_handles/#viser.CameraNavigationMode">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">CameraNavigationMode</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">enum</span><span class="o">.</span><span class="n">Enum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""How wheel / touchpad gestures move the camera. Set via</span>
+<span class="sd">    :attr:`ViserServer.camera_navigation_mode` or</span>
+<span class="sd">    :attr:`CameraHandle.navigation_mode`.</span>
+
+<span class="sd">    Dragging and touch-screen gestures are the same in both modes.</span>
+<span class="sd">    """</span>
+
+    <span class="n">MOUSE</span> <span class="o">=</span> <span class="s2">"mouse"</span>
+<span class="w">    </span><span class="sd">"""The scroll wheel dollies (default)."""</span>
+
+    <span class="n">TRACKPAD</span> <span class="o">=</span> <span class="s2">"trackpad"</span>
+<span class="w">    </span><span class="sd">"""Two-finger scroll orbits, Shift + two-finger scroll pans, and pinch</span>
+<span class="sd">    dollies. A physical mouse wheel then orbits too; Ctrl + wheel still</span>
+<span class="sd">    dollies. Speeds are set by ``trackpad_orbit_speed`` and</span>
+<span class="sd">    ``trackpad_pan_speed``."""</span></div>
+
+
+
 <span class="nd">@dataclasses</span><span class="o">.</span><span class="n">dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">_CameraHandleState</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Information about a client's camera state."""</span>
@@ -597,6 +620,26 @@
     <span class="n">up_direction</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span>
     <span class="n">update_timestamp</span><span class="p">:</span> <span class="nb">float</span>
     <span class="n">camera_cb</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="n">CameraHandle</span><span class="p">],</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">Coroutine</span><span class="p">]]</span>
+    <span class="n">navigation_mode</span><span class="p">:</span> <span class="n">CameraNavigationMode</span> <span class="o">=</span> <span class="n">CameraNavigationMode</span><span class="o">.</span><span class="n">MOUSE</span>
+    <span class="n">trackpad_orbit_speed</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
+    <span class="n">trackpad_pan_speed</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_validate_navigation_mode</span><span class="p">(</span><span class="n">mode</span><span class="p">:</span> <span class="n">CameraNavigationMode</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CameraNavigationMode</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">CameraNavigationMode</span><span class="p">(</span><span class="n">mode</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"Camera navigation mode must be a CameraNavigationMode "</span>
+            <span class="sa">f</span><span class="s2">"(MOUSE or TRACKPAD), got </span><span class="si">{</span><span class="n">mode</span><span class="si">!r}</span><span class="s2">."</span>
+        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_validate_trackpad_speed</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="n">speed</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">speed</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">speed</span><span class="p">)</span> <span class="ow">or</span> <span class="n">speed</span> <span class="o">&lt;=</span> <span class="mf">0.0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">speed</span><span class="si">}</span><span class="s2">) must be a positive, finite number."</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">speed</span>
 
 
 <div class="viewcode-block" id="CameraHandle">
@@ -886,6 +929,72 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">update_timestamp</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">client</span><span class="o">.</span><span class="n">_websock_connection</span><span class="o">.</span><span class="n">queue_message</span><span class="p">(</span>
             <span class="n">_messages</span><span class="o">.</span><span class="n">SetCameraMaxOrbitDistanceMessage</span><span class="p">(</span><span class="n">max_orbit_distance</span><span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">navigation_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CameraNavigationMode</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""How wheel / touchpad gestures move this client's camera; see</span>
+<span class="sd">        :class:`CameraNavigationMode`. Defaults to</span>
+<span class="sd">        ``CameraNavigationMode.MOUSE``. Synchronized automatically when</span>
+<span class="sd">        assigned.</span>
+
+<span class="sd">        To set the mode for every client at once, use</span>
+<span class="sd">        :attr:`ViserServer.camera_navigation_mode`."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">navigation_mode</span>
+
+    <span class="nd">@navigation_mode</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">navigation_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mode</span><span class="p">:</span> <span class="n">CameraNavigationMode</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">mode</span> <span class="o">=</span> <span class="n">_validate_navigation_mode</span><span class="p">(</span><span class="n">mode</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">navigation_mode</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">navigation_mode</span> <span class="o">=</span> <span class="n">mode</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">client</span><span class="o">.</span><span class="n">_websock_connection</span><span class="o">.</span><span class="n">queue_message</span><span class="p">(</span>
+            <span class="n">_messages</span><span class="o">.</span><span class="n">SetCameraNavigationModeMessage</span><span class="p">(</span><span class="n">mode</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">trackpad_orbit_speed</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Multiplier for how fast two-finger scroll orbits this client's camera</span>
+<span class="sd">        in ``CameraNavigationMode.TRACKPAD``. Synchronized automatically when</span>
+<span class="sd">        assigned.</span>
+
+<span class="sd">        1.0 (default) orbits at mouse-drag speed: scrolling the viewport's</span>
+<span class="sd">        height turns the camera a full revolution. Use e.g. 0.5 if your</span>
+<span class="sd">        touchpad feels too fast. Has no effect in ``MOUSE`` mode. To set it</span>
+<span class="sd">        for every client at once, use</span>
+<span class="sd">        :attr:`ViserServer.camera_trackpad_orbit_speed`."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">trackpad_orbit_speed</span>
+
+    <span class="nd">@trackpad_orbit_speed</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">trackpad_orbit_speed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">speed</span> <span class="o">=</span> <span class="n">_validate_trackpad_speed</span><span class="p">(</span><span class="s2">"Trackpad orbit speed"</span><span class="p">,</span> <span class="n">speed</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">speed</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">trackpad_orbit_speed</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">trackpad_orbit_speed</span> <span class="o">=</span> <span class="n">speed</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">client</span><span class="o">.</span><span class="n">_websock_connection</span><span class="o">.</span><span class="n">queue_message</span><span class="p">(</span>
+            <span class="n">_messages</span><span class="o">.</span><span class="n">SetCameraTrackpadOrbitSpeedMessage</span><span class="p">(</span><span class="n">speed</span><span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">trackpad_pan_speed</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Multiplier for how fast Shift + two-finger scroll pans this client's</span>
+<span class="sd">        camera in ``CameraNavigationMode.TRACKPAD``. Synchronized</span>
+<span class="sd">        automatically when assigned.</span>
+
+<span class="sd">        1.0 (default) pans at mouse-drag speed: the point under the cursor</span>
+<span class="sd">        roughly follows the scroll distance. Has no effect in ``MOUSE`` mode.</span>
+<span class="sd">        To set it for every client at once, use</span>
+<span class="sd">        :attr:`ViserServer.camera_trackpad_pan_speed`."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">trackpad_pan_speed</span>
+
+    <span class="nd">@trackpad_pan_speed</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">trackpad_pan_speed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">speed</span> <span class="o">=</span> <span class="n">_validate_trackpad_speed</span><span class="p">(</span><span class="s2">"Trackpad pan speed"</span><span class="p">,</span> <span class="n">speed</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">speed</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">trackpad_pan_speed</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">trackpad_pan_speed</span> <span class="o">=</span> <span class="n">speed</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">client</span><span class="o">.</span><span class="n">_websock_connection</span><span class="o">.</span><span class="n">queue_message</span><span class="p">(</span>
+            <span class="n">_messages</span><span class="o">.</span><span class="n">SetCameraTrackpadPanSpeedMessage</span><span class="p">(</span><span class="n">speed</span><span class="p">)</span>
         <span class="p">)</span>
 
     <span class="nd">@property</span>
@@ -1201,6 +1310,11 @@
 <span class="w">        </span><span class="sd">"""Handle for interacting with the GUI."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">camera</span><span class="p">:</span> <span class="n">CameraHandle</span> <span class="o">=</span> <span class="n">CameraHandle</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
 <span class="w">        </span><span class="sd">"""Handle for reading from and manipulating the client's viewport camera."""</span>
+        <span class="c1"># Start from the server-wide navigation settings; the client itself</span>
+        <span class="c1"># receives them from the broadcast buffer, so nothing is sent here.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">camera</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">navigation_mode</span> <span class="o">=</span> <span class="n">server</span><span class="o">.</span><span class="n">_camera_navigation_mode</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">camera</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">trackpad_orbit_speed</span> <span class="o">=</span> <span class="n">server</span><span class="o">.</span><span class="n">_camera_trackpad_orbit_speed</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">camera</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">trackpad_pan_speed</span> <span class="o">=</span> <span class="n">server</span><span class="o">.</span><span class="n">_camera_trackpad_pan_speed</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">local_storage</span><span class="p">:</span> <span class="n">LocalStorageHandle</span> <span class="o">=</span> <span class="n">LocalStorageHandle</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
 <span class="w">        </span><span class="sd">"""Handle for reading and writing the client's browser localStorage."""</span>
 
@@ -1771,6 +1885,9 @@
         <span class="n">_client_autobuild</span><span class="o">.</span><span class="n">ensure_client_is_built</span><span class="p">()</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_initial_camera</span> <span class="o">=</span> <span class="n">InitialCameraConfig</span><span class="p">(</span><span class="n">broadcast</span><span class="o">=</span><span class="n">server</span><span class="o">.</span><span class="n">queue_message</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_camera_navigation_mode</span> <span class="o">=</span> <span class="n">CameraNavigationMode</span><span class="o">.</span><span class="n">MOUSE</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_camera_trackpad_orbit_speed</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_camera_trackpad_pan_speed</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_connection</span> <span class="o">=</span> <span class="n">server</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_connected_clients</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">ClientHandle</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_client_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
@@ -1824,6 +1941,9 @@
                     <span class="n">up_direction</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">up_direction</span><span class="p">),</span>
                     <span class="n">update_timestamp</span><span class="o">=</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">(),</span>
                     <span class="n">camera_cb</span><span class="o">=</span><span class="n">client</span><span class="o">.</span><span class="n">camera</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">camera_cb</span><span class="p">,</span>
+                    <span class="n">navigation_mode</span><span class="o">=</span><span class="n">client</span><span class="o">.</span><span class="n">camera</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">navigation_mode</span><span class="p">,</span>
+                    <span class="n">trackpad_orbit_speed</span><span class="o">=</span><span class="n">client</span><span class="o">.</span><span class="n">camera</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">trackpad_orbit_speed</span><span class="p">,</span>
+                    <span class="n">trackpad_pan_speed</span><span class="o">=</span><span class="n">client</span><span class="o">.</span><span class="n">camera</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">trackpad_pan_speed</span><span class="p">,</span>
                 <span class="p">)</span>
 
                 <span class="c1"># We consider a client to be connected after the first camera message is</span>
@@ -2018,6 +2138,79 @@
 <span class="sd">            server.initial_camera.look_at = (0.0, 0.0, 0.0)</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_initial_camera</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">camera_navigation_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CameraNavigationMode</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""How wheel / touchpad gestures move the camera, for all clients; see</span>
+<span class="sd">        :class:`CameraNavigationMode`.</span>
+
+<span class="sd">        Assigning this applies the mode to every connected client and to</span>
+<span class="sd">        clients that connect later, replacing any per-client value set via</span>
+<span class="sd">        ``client.camera.navigation_mode``.</span>
+
+<span class="sd">        Example usage::</span>
+
+<span class="sd">            server.camera_navigation_mode = viser.CameraNavigationMode.TRACKPAD</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_camera_navigation_mode</span>
+
+    <span class="nd">@camera_navigation_mode</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">camera_navigation_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mode</span><span class="p">:</span> <span class="n">CameraNavigationMode</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">mode</span> <span class="o">=</span> <span class="n">_validate_navigation_mode</span><span class="p">(</span><span class="n">mode</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_camera_navigation_mode</span> <span class="o">=</span> <span class="n">mode</span>
+        <span class="k">for</span> <span class="n">client</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_clients</span><span class="p">()</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+            <span class="n">client</span><span class="o">.</span><span class="n">camera</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">navigation_mode</span> <span class="o">=</span> <span class="n">mode</span>
+        <span class="c1"># Broadcast unconditionally (no no-op shortcut): it also has to override</span>
+        <span class="c1"># per-client values, and the buffered copy reaches future clients.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_connection</span><span class="o">.</span><span class="n">queue_message</span><span class="p">(</span>
+            <span class="n">_messages</span><span class="o">.</span><span class="n">SetCameraNavigationModeMessage</span><span class="p">(</span><span class="n">mode</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">camera_trackpad_orbit_speed</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Trackpad orbit speed multiplier, for all clients. See</span>
+<span class="sd">        :attr:`CameraHandle.trackpad_orbit_speed`.</span>
+
+<span class="sd">        Assigning this applies to every connected client and to clients that</span>
+<span class="sd">        connect later, replacing any per-client value.</span>
+
+<span class="sd">        Example usage::</span>
+
+<span class="sd">            server.camera_navigation_mode = viser.CameraNavigationMode.TRACKPAD</span>
+<span class="sd">            server.camera_trackpad_orbit_speed = 0.5</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_camera_trackpad_orbit_speed</span>
+
+    <span class="nd">@camera_trackpad_orbit_speed</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">camera_trackpad_orbit_speed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">speed</span> <span class="o">=</span> <span class="n">_validate_trackpad_speed</span><span class="p">(</span><span class="s2">"Trackpad orbit speed"</span><span class="p">,</span> <span class="n">speed</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_camera_trackpad_orbit_speed</span> <span class="o">=</span> <span class="n">speed</span>
+        <span class="k">for</span> <span class="n">client</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_clients</span><span class="p">()</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+            <span class="n">client</span><span class="o">.</span><span class="n">camera</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">trackpad_orbit_speed</span> <span class="o">=</span> <span class="n">speed</span>
+        <span class="c1"># Always broadcast; see camera_navigation_mode.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_connection</span><span class="o">.</span><span class="n">queue_message</span><span class="p">(</span>
+            <span class="n">_messages</span><span class="o">.</span><span class="n">SetCameraTrackpadOrbitSpeedMessage</span><span class="p">(</span><span class="n">speed</span><span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">camera_trackpad_pan_speed</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Trackpad pan speed multiplier, for all clients. See</span>
+<span class="sd">        :attr:`CameraHandle.trackpad_pan_speed`.</span>
+
+<span class="sd">        Assigning this applies to every connected client and to clients that</span>
+<span class="sd">        connect later, replacing any per-client value."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_camera_trackpad_pan_speed</span>
+
+    <span class="nd">@camera_trackpad_pan_speed</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">camera_trackpad_pan_speed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">speed</span> <span class="o">=</span> <span class="n">_validate_trackpad_speed</span><span class="p">(</span><span class="s2">"Trackpad pan speed"</span><span class="p">,</span> <span class="n">speed</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_camera_trackpad_pan_speed</span> <span class="o">=</span> <span class="n">speed</span>
+        <span class="k">for</span> <span class="n">client</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_clients</span><span class="p">()</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+            <span class="n">client</span><span class="o">.</span><span class="n">camera</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">trackpad_pan_speed</span> <span class="o">=</span> <span class="n">speed</span>
+        <span class="c1"># Always broadcast; see camera_navigation_mode.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_connection</span><span class="o">.</span><span class="n">queue_message</span><span class="p">(</span>
+            <span class="n">_messages</span><span class="o">.</span><span class="n">SetCameraTrackpadPanSpeedMessage</span><span class="p">(</span><span class="n">speed</span><span class="p">)</span>
+        <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_run_garbage_collector</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">force</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Purge from the persistent broadcast buffer:</span>

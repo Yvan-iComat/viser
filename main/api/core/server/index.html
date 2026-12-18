@@ -341,6 +341,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../examples/interaction/gui_in_scene/">3D GUI elements</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../examples/interaction/scene_node_drag/">Scene-node drag events with rigid-body physics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../examples/interaction/batched_scene_node_drag/">Drag events on batched scene nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/interaction/trackpad_navigation/">Trackpad navigation</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/demos/">Demos</a><input class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><div class="visually-hidden">Toggle navigation of Demos</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
@@ -483,6 +484,43 @@ clients and serialized/embedded scenes. The API is designed to match
 <span class="n">server</span><span class="o">.</span><span class="n">initial_camera</span><span class="o">.</span><span class="n">look_at</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
 </pre></div>
 </div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="viser.ViserServer.camera_navigation_mode">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">camera_navigation_mode</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../../handles/camera_handles/#viser.CameraNavigationMode" title="viser._viser.CameraNavigationMode"><span class="pre">CameraNavigationMode</span></a></em><a class="headerlink" href="#viser.ViserServer.camera_navigation_mode" title="Link to this definition">¶</a></dt>
+<dd><p>How wheel / touchpad gestures move the camera, for all clients; see
+<a class="reference internal" href="../../handles/camera_handles/#viser.CameraNavigationMode" title="viser.CameraNavigationMode"><code class="xref py py-class docutils literal notranslate"><span class="pre">CameraNavigationMode</span></code></a>.</p>
+<p>Assigning this applies the mode to every connected client and to
+clients that connect later, replacing any per-client value set via
+<code class="docutils literal notranslate"><span class="pre">client.camera.navigation_mode</span></code>.</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">server</span><span class="o">.</span><span class="n">camera_navigation_mode</span> <span class="o">=</span> <span class="n">viser</span><span class="o">.</span><span class="n">CameraNavigationMode</span><span class="o">.</span><span class="n">TRACKPAD</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="viser.ViserServer.camera_trackpad_orbit_speed">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">camera_trackpad_orbit_speed</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="headerlink" href="#viser.ViserServer.camera_trackpad_orbit_speed" title="Link to this definition">¶</a></dt>
+<dd><p>Trackpad orbit speed multiplier, for all clients. See
+<a class="reference internal" href="../../handles/camera_handles/#viser.CameraHandle.trackpad_orbit_speed" title="viser.CameraHandle.trackpad_orbit_speed"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CameraHandle.trackpad_orbit_speed</span></code></a>.</p>
+<p>Assigning this applies to every connected client and to clients that
+connect later, replacing any per-client value.</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">server</span><span class="o">.</span><span class="n">camera_navigation_mode</span> <span class="o">=</span> <span class="n">viser</span><span class="o">.</span><span class="n">CameraNavigationMode</span><span class="o">.</span><span class="n">TRACKPAD</span>
+<span class="n">server</span><span class="o">.</span><span class="n">camera_trackpad_orbit_speed</span> <span class="o">=</span> <span class="mf">0.5</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="viser.ViserServer.camera_trackpad_pan_speed">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">camera_trackpad_pan_speed</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="headerlink" href="#viser.ViserServer.camera_trackpad_pan_speed" title="Link to this definition">¶</a></dt>
+<dd><p>Trackpad pan speed multiplier, for all clients. See
+<a class="reference internal" href="../../handles/camera_handles/#viser.CameraHandle.trackpad_pan_speed" title="viser.CameraHandle.trackpad_pan_speed"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CameraHandle.trackpad_pan_speed</span></code></a>.</p>
+<p>Assigning this applies to every connected client and to clients that
+connect later, replacing any per-client value.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -816,6 +854,9 @@ visualization.</p>
 <li><a class="reference internal" href="#viser.ViserServer.scene"><code class="docutils literal notranslate"><span class="pre">ViserServer.scene</span></code></a></li>
 <li><a class="reference internal" href="#viser.ViserServer.gui"><code class="docutils literal notranslate"><span class="pre">ViserServer.gui</span></code></a></li>
 <li><a class="reference internal" href="#viser.ViserServer.initial_camera"><code class="docutils literal notranslate"><span class="pre">ViserServer.initial_camera</span></code></a></li>
+<li><a class="reference internal" href="#viser.ViserServer.camera_navigation_mode"><code class="docutils literal notranslate"><span class="pre">ViserServer.camera_navigation_mode</span></code></a></li>
+<li><a class="reference internal" href="#viser.ViserServer.camera_trackpad_orbit_speed"><code class="docutils literal notranslate"><span class="pre">ViserServer.camera_trackpad_orbit_speed</span></code></a></li>
+<li><a class="reference internal" href="#viser.ViserServer.camera_trackpad_pan_speed"><code class="docutils literal notranslate"><span class="pre">ViserServer.camera_trackpad_pan_speed</span></code></a></li>
 <li><a class="reference internal" href="#viser.ViserServer.get_host"><code class="docutils literal notranslate"><span class="pre">ViserServer.get_host()</span></code></a></li>
 <li><a class="reference internal" href="#viser.ViserServer.get_port"><code class="docutils literal notranslate"><span class="pre">ViserServer.get_port()</span></code></a></li>
 <li><a class="reference internal" href="#viser.ViserServer.request_share_url"><code class="docutils literal notranslate"><span class="pre">ViserServer.request_share_url()</span></code></a></li>

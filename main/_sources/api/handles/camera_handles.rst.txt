@@ -6,6 +6,13 @@ Camera Handles
    :undoc-members:
    :inherited-members:
 
+Camera Navigation Mode
+----------------------
+
+.. autoclass:: viser.CameraNavigationMode
+   :members:
+   :undoc-members:
+
 Initial Camera Configuration
 ----------------------------
 
