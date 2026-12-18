@@ -436,6 +436,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">trimesh</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">trimesh.primitives</span><span class="w"> </span><span class="kn">import</span> <span class="n">Primitive</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">trimesh.scene</span><span class="w"> </span><span class="kn">import</span> <span class="n">Scene</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">trimesh.visual</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorVisuals</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing_extensions</span><span class="w"> </span><span class="kn">import</span> <span class="n">assert_never</span>
@@ -815,7 +816,13 @@
             <span class="c1"># It's important that we use apply_transform() instead of unpacking</span>
             <span class="c1"># the rotation/translation terms, since the scene graph transform</span>
             <span class="c1"># can also contain scale and reflection terms.</span>
-            <span class="n">mesh</span> <span class="o">=</span> <span class="n">mesh</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mesh</span><span class="p">,</span> <span class="n">Primitive</span><span class="p">):</span>
+                <span class="c1"># URDF &lt;box&gt;, &lt;cylinder&gt;, &lt;sphere&gt;: primitive faces are immutable</span>
+                <span class="c1"># (merge_vertices() raises), so tessellate, keeping the color.</span>
+                <span class="n">visual</span> <span class="o">=</span> <span class="n">mesh</span><span class="o">.</span><span class="n">visual</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span> <span class="k">if</span> <span class="n">mesh</span><span class="o">.</span><span class="n">visual</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+                <span class="n">mesh</span> <span class="o">=</span> <span class="n">mesh</span><span class="o">.</span><span class="n">to_mesh</span><span class="p">(</span><span class="n">visual</span><span class="o">=</span><span class="n">visual</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">mesh</span> <span class="o">=</span> <span class="n">mesh</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
             <span class="n">mesh</span><span class="o">.</span><span class="n">apply_scale</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_scale</span><span class="p">)</span>
             <span class="n">mesh</span><span class="o">.</span><span class="n">apply_transform</span><span class="p">(</span><span class="n">T_parent_child</span><span class="p">)</span>
 

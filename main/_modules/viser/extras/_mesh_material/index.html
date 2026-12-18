@@ -443,6 +443,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">trimesh</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">trimesh.primitives</span><span class="w"> </span><span class="kn">import</span> <span class="n">Primitive</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">trimesh.visual</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorVisuals</span><span class="p">,</span> <span class="n">TextureVisuals</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">trimesh.visual.material</span><span class="w"> </span><span class="kn">import</span> <span class="n">PBRMaterial</span><span class="p">,</span> <span class="n">SimpleMaterial</span>
 
@@ -597,7 +598,12 @@
         <span class="n">doubleSided</span><span class="o">=</span><span class="n">double_sided</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">uv</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">visual</span><span class="p">,</span> <span class="s2">"uv"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">visual</span><span class="p">,</span> <span class="n">TextureVisuals</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
-    <span class="n">out</span> <span class="o">=</span> <span class="n">mesh</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">include_cache</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="c1"># Primitives (URDF &lt;box&gt;, &lt;cylinder&gt;, &lt;sphere&gt;) rebuild themselves from their</span>
+    <span class="c1"># constructor arguments in copy(), which rejects include_cache: tessellate them.</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mesh</span><span class="p">,</span> <span class="n">Primitive</span><span class="p">):</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">mesh</span><span class="o">.</span><span class="n">to_mesh</span><span class="p">()</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">mesh</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">include_cache</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">out</span><span class="o">.</span><span class="n">visual</span> <span class="o">=</span> <span class="n">TextureVisuals</span><span class="p">(</span><span class="n">uv</span><span class="o">=</span><span class="n">uv</span><span class="p">,</span> <span class="n">material</span><span class="o">=</span><span class="n">pbr</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">out</span></div>
 
