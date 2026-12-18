@@ -15,6 +15,7 @@ from typing import Tuple, Union
 
 import numpy as np
 import trimesh
+from trimesh.primitives import Primitive
 from trimesh.visual import ColorVisuals, TextureVisuals
 from trimesh.visual.material import PBRMaterial, SimpleMaterial
 
@@ -164,6 +165,11 @@ def apply_mesh_material(
         doubleSided=double_sided,
     )
     uv = getattr(visual, "uv", None) if isinstance(visual, TextureVisuals) else None
-    out = mesh.copy(include_cache=True)
+    # Primitives (URDF <box>, <cylinder>, <sphere>) rebuild themselves from their
+    # constructor arguments in copy(), which rejects include_cache: tessellate them.
+    if isinstance(mesh, Primitive):
+        out = mesh.to_mesh()
+    else:
+        out = mesh.copy(include_cache=True)
     out.visual = TextureVisuals(uv=uv, material=pbr)
     return out

@@ -125,6 +125,57 @@ def test_varying_vertex_colors_are_kept_without_color_override() -> None:
     assert apply_mesh_material(mesh, MeshMaterial(roughness=0.1)) is mesh
 
 
+def test_primitive_gets_material() -> None:
+    # Primitive.copy() rejects include_cache: the primitive is tessellated.
+    box = trimesh.primitives.Box(extents=(1.0, 2.0, 3.0))
+    out = apply_mesh_material(box, MeshMaterial(roughness=0.3))
+    assert type(out) is trimesh.Trimesh
+    assert np.allclose(out.extents, (1.0, 2.0, 3.0))
+    assert isinstance(out.visual, TextureVisuals)
+    material = out.visual.material
+    assert isinstance(material, PBRMaterial)
+    assert material.roughnessFactor == pytest.approx(0.3)
+
+
+URDF_PRIMITIVES = """<?xml version="1.0"?>
+<robot name="primitives">
+  <link name="base">
+    <visual><geometry><box size="1 2 3"/></geometry></visual>
+  </link>
+  <link name="arm">
+    <visual><geometry><cylinder radius="0.2" length="1"/></geometry></visual>
+  </link>
+  <joint name="j" type="revolute">
+    <parent link="base"/><child link="arm"/>
+    <origin xyz="0 0 2"/><axis xyz="0 0 1"/>
+    <limit lower="-1" upper="1" effort="1" velocity="1"/>
+  </joint>
+</robot>
+"""
+
+
+@pytest.mark.parametrize("smooth_shading", [False, True])
+def test_urdf_primitive_geometry(tmp_path: Path, smooth_shading: bool) -> None:
+    path = tmp_path / "robot.urdf"
+    path.write_text(URDF_PRIMITIVES)
+    server = viser.ViserServer(port=0)
+    try:
+        urdf = ViserUrdf(
+            server,
+            path,
+            show_feature_edges=False,
+            smooth_shading=smooth_shading,
+            materials={"*": MeshMaterial(roughness=0.4)},
+        )
+        assert len(urdf._meshes) == 2
+        for handle in urdf._meshes:
+            assert isinstance(handle, viser.GlbHandle)
+            pbr = _glb_pbr(handle.glb_data)["pbrMetallicRoughness"]
+            assert pbr["roughnessFactor"] == pytest.approx(0.4)
+    finally:
+        server.stop()
+
+
 @pytest.fixture
 def stl_urdf(tmp_path: Path) -> Path:
     trimesh.creation.box().export(tmp_path / "base.stl")

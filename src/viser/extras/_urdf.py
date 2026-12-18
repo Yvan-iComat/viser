@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Callable, List, Mapping, Tuple, Union
 
 import numpy as np
 import trimesh
+from trimesh.primitives import Primitive
 from trimesh.scene import Scene
 from trimesh.visual import ColorVisuals
 from typing_extensions import assert_never
@@ -373,7 +374,13 @@ class ViserUrdf:
             # It's important that we use apply_transform() instead of unpacking
             # the rotation/translation terms, since the scene graph transform
             # can also contain scale and reflection terms.
-            mesh = mesh.copy()
+            if isinstance(mesh, Primitive):
+                # URDF <box>, <cylinder>, <sphere>: primitive faces are immutable
+                # (merge_vertices() raises), so tessellate, keeping the color.
+                visual = mesh.visual.copy() if mesh.visual is not None else None
+                mesh = mesh.to_mesh(visual=visual)
+            else:
+                mesh = mesh.copy()
             mesh.apply_scale(self._scale)
             mesh.apply_transform(T_parent_child)
 
