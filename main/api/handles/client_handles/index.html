@@ -508,7 +508,11 @@ container.</p>
 <dd><p>Attach a callback to run when a toolbar action is triggered.</p>
 <p>The callback will be invoked with the action name as a string argument.
 Available actions are: “reframe_view”, “zoom_in”, “zoom_out”,
-“perspective_view”, “snapshot”.</p>
+“perspective_view”, “snapshot”, plus custom button actions. Picking a
+predefined view from the toolbar’s “Orient camera” dropdown reports
+“view_front”, “view_back”, “view_left”, “view_right”, “view_top”,
+“view_bottom” or “view_iso” (the camera has already started moving;
+see <a class="reference internal" href="../camera_handles/#viser.CameraHandle.set_view" title="viser.CameraHandle.set_view"><code class="xref py py-meth docutils literal notranslate"><span class="pre">CameraHandle.set_view()</span></code></a>).</p>
 <p>The callback can be either a standard function or an async function:</p>
 <p class="rubric">Example</p>
 <p><a href="#id1"><span class="problematic" id="id2">``</span></a><a href="#id3"><span class="problematic" id="id4">`</span></a>python

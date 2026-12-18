@@ -642,6 +642,60 @@
     <span class="k">return</span> <span class="n">speed</span>
 
 
+<span class="n">StandardCameraView</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"front"</span><span class="p">,</span> <span class="s2">"back"</span><span class="p">,</span> <span class="s2">"left"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">,</span> <span class="s2">"top"</span><span class="p">,</span> <span class="s2">"bottom"</span><span class="p">,</span> <span class="s2">"iso"</span><span class="p">]</span>
+<span class="sd">"""Name of a predefined view for :meth:`CameraHandle.set_view`."""</span>
+
+<span class="n">_ISO</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mf">3.0</span><span class="p">)</span>
+
+<span class="c1"># Predefined views, in the world frame with +Z up (CAD convention):</span>
+<span class="c1"># view name -&gt; (unit direction from the look-at point to the camera,</span>
+<span class="c1">#               world direction that should point up on screen).</span>
+<span class="c1"># Front looks along +Y at the XZ plane, right looks along -X at the YZ plane,</span>
+<span class="c1"># top looks down -Z at the XY plane (with +Y up on screen and +X to the</span>
+<span class="c1"># right); bottom is top flipped about X, so +X stays to the right.</span>
+<span class="n">_STANDARD_CAMERA_VIEWS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span>
+    <span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span>
+<span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"front"</span><span class="p">:</span> <span class="p">((</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)),</span>
+    <span class="s2">"back"</span><span class="p">:</span> <span class="p">((</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)),</span>
+    <span class="s2">"right"</span><span class="p">:</span> <span class="p">((</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)),</span>
+    <span class="s2">"left"</span><span class="p">:</span> <span class="p">((</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)),</span>
+    <span class="s2">"top"</span><span class="p">:</span> <span class="p">((</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)),</span>
+    <span class="s2">"bottom"</span><span class="p">:</span> <span class="p">((</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)),</span>
+    <span class="s2">"iso"</span><span class="p">:</span> <span class="p">((</span><span class="n">_ISO</span><span class="p">,</span> <span class="o">-</span><span class="n">_ISO</span><span class="p">,</span> <span class="n">_ISO</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)),</span>
+<span class="p">}</span>
+
+<span class="c1"># Top/bottom views look straight along the orbit axis (+Z), where the orbit</span>
+<span class="c1"># controls can't tell which way is "up" on screen. Pitch the camera by this</span>
+<span class="c1"># many radians toward the requested screen-up direction so it's unambiguous.</span>
+<span class="c1"># Far below anything visible, but well above the orbit controls' own pole</span>
+<span class="c1"># clamp (1e-5 rad).</span>
+<span class="n">_POLE_NUDGE_RAD</span> <span class="o">=</span> <span class="mf">1e-4</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_standard_view_direction</span><span class="p">(</span><span class="n">view</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Unit direction from the look-at point to the camera for a predefined</span>
+<span class="sd">    view, nudged off the +Z orbit axis for top/bottom (see</span>
+<span class="sd">    ``_POLE_NUDGE_RAD``)."""</span>
+    <span class="k">if</span> <span class="n">view</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_STANDARD_CAMERA_VIEWS</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Unknown camera view </span><span class="si">{</span><span class="n">view</span><span class="si">!r}</span><span class="s2">; expected one of "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">_STANDARD_CAMERA_VIEWS</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
+        <span class="p">)</span>
+    <span class="n">to_camera</span><span class="p">,</span> <span class="n">screen_up</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">_STANDARD_CAMERA_VIEWS</span><span class="p">[</span><span class="n">view</span><span class="p">]</span>
+    <span class="p">)</span>
+    <span class="n">forward</span> <span class="o">=</span> <span class="o">-</span><span class="n">to_camera</span>
+    <span class="n">forward_dot_up</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">forward</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">forward_dot_up</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="mf">1e-9</span><span class="p">:</span>
+        <span class="c1"># Pitch about the camera's right axis: forward' = f cos(e) + u sin(e).</span>
+        <span class="c1"># The sign makes world +Z project onto the positive screen-up side,</span>
+        <span class="c1"># which is how the orbit controls then resolve the image orientation.</span>
+        <span class="n">e</span> <span class="o">=</span> <span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">copysign</span><span class="p">(</span><span class="n">_POLE_NUDGE_RAD</span><span class="p">,</span> <span class="n">forward_dot_up</span><span class="p">)</span>
+        <span class="n">forward</span> <span class="o">=</span> <span class="n">forward</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">e</span><span class="p">)</span> <span class="o">+</span> <span class="n">screen_up</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+    <span class="k">return</span> <span class="o">-</span><span class="n">forward</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">forward</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="CameraHandle">
 <a class="viewcode-back" href="../../../api/handles/camera_handles/#viser.CameraHandle">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">CameraHandle</span><span class="p">:</span>
@@ -1073,6 +1127,119 @@
             <span class="n">_messages</span><span class="o">.</span><span class="n">SetCameraUpDirectionMessage</span><span class="p">(</span><span class="n">cast_vector</span><span class="p">(</span><span class="n">up_direction</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
         <span class="p">)</span>
 
+<div class="viewcode-block" id="CameraHandle.animate_to">
+<a class="viewcode-back" href="../../../api/handles/camera_handles/#viser.CameraHandle.animate_to">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">animate_to</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">position</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">look_at</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">up_direction</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.35</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Move the camera to a new pose with a short animation, played by the</span>
+<span class="sd">        client.</span>
+
+<span class="sd">        The camera orbits to the new pose -- azimuth, polar angle, distance and</span>
+<span class="sd">        look-at point change together, with ease-in-out timing -- and always</span>
+<span class="sd">        turns the shorter way around. Mouse interaction cancels it.</span>
+
+<span class="sd">        Unlike assigning :attr:`position` / :attr:`look_at`, the server-side</span>
+<span class="sd">        camera state is not changed up front: it follows the animation as the</span>
+<span class="sd">        client reports its camera, and reaches the target once the animation</span>
+<span class="sd">        ends.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            position: Target camera position. Defaults to the current one.</span>
+<span class="sd">            look_at: Target look-at (orbit) point. Defaults to the current one.</span>
+<span class="sd">            up_direction: Orbit axis, applied when the animation starts.</span>
+<span class="sd">                Defaults to the current :attr:`up_direction`.</span>
+<span class="sd">            duration: Animation length in seconds; ``0`` jumps immediately.</span>
+<span class="sd">        """</span>
+        <span class="n">target_position</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">position</span> <span class="k">if</span> <span class="n">position</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">position</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span>
+        <span class="p">)</span>
+        <span class="n">target_look_at</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">look_at</span> <span class="k">if</span> <span class="n">look_at</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">look_at</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span>
+        <span class="p">)</span>
+        <span class="n">target_up</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">up_direction</span> <span class="k">if</span> <span class="n">up_direction</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">up_direction</span><span class="p">,</span>
+            <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">duration</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">duration</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">vec</span> <span class="ow">in</span> <span class="p">(</span>
+            <span class="p">(</span><span class="s2">"position"</span><span class="p">,</span> <span class="n">target_position</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"look_at"</span><span class="p">,</span> <span class="n">target_look_at</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"up_direction"</span><span class="p">,</span> <span class="n">target_up</span><span class="p">),</span>
+        <span class="p">):</span>
+            <span class="k">if</span> <span class="n">vec</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="mi">3</span><span class="p">,)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">vec</span><span class="p">)):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Camera </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> must be 3 finite values, got </span><span class="si">{</span><span class="n">vec</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">target_position</span> <span class="o">-</span> <span class="n">target_look_at</span><span class="p">)</span> <span class="o">==</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"Camera look_at cannot equal position (zero look distance)."</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">target_up</span><span class="p">)</span> <span class="o">==</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Camera up_direction must be nonzero."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">duration</span><span class="p">)</span> <span class="ow">or</span> <span class="n">duration</span> <span class="o">&lt;</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Animation duration (</span><span class="si">{</span><span class="n">duration</span><span class="si">}</span><span class="s2">) must be a finite, non-negative "</span>
+                <span class="s2">"number of seconds."</span>
+            <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">client</span><span class="o">.</span><span class="n">_websock_connection</span><span class="o">.</span><span class="n">queue_message</span><span class="p">(</span>
+            <span class="n">_messages</span><span class="o">.</span><span class="n">AnimateCameraMessage</span><span class="p">(</span>
+                <span class="n">position</span><span class="o">=</span><span class="n">cast_vector</span><span class="p">(</span><span class="n">target_position</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
+                <span class="n">look_at</span><span class="o">=</span><span class="n">cast_vector</span><span class="p">(</span><span class="n">target_look_at</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
+                <span class="n">up_direction</span><span class="o">=</span><span class="n">cast_vector</span><span class="p">(</span><span class="n">target_up</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
+                <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="CameraHandle.set_view">
+<a class="viewcode-back" href="../../../api/handles/camera_handles/#viser.CameraHandle.set_view">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_view</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">view</span><span class="p">:</span> <span class="n">StandardCameraView</span><span class="p">,</span>
+        <span class="n">look_at</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">distance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.35</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Animate the camera to a predefined view aligned with the world</span>
+<span class="sd">        frame's planes, assuming +Z is up:</span>
+
+<span class="sd">        - ``"front"`` / ``"back"``: look along +Y / -Y at the XZ plane.</span>
+<span class="sd">        - ``"right"`` / ``"left"``: look along -X / +X at the YZ plane.</span>
+<span class="sd">        - ``"top"`` / ``"bottom"``: look along -Z / +Z at the XY plane, with +X</span>
+<span class="sd">          to the right on screen (+Y up for top, -Y up for bottom).</span>
+<span class="sd">        - ``"iso"``: isometric view from the front-right-top octant.</span>
+
+<span class="sd">        The orbit axis is set to world +Z, so orbiting afterwards behaves as</span>
+<span class="sd">        usual. The view is a perspective one; parallel edges converge.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            view: Which view to show.</span>
+<span class="sd">            look_at: Point to look at. Defaults to the current look-at point.</span>
+<span class="sd">            distance: Camera distance from ``look_at``. Defaults to the current</span>
+<span class="sd">                orbit distance.</span>
+<span class="sd">            duration: Animation length in seconds; ``0`` jumps immediately.</span>
+<span class="sd">        """</span>
+        <span class="n">target_look_at</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">look_at</span> <span class="k">if</span> <span class="n">look_at</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">look_at</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">distance</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">distance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">position</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">look_at</span><span class="p">))</span>
+        <span class="n">distance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">distance</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">distance</span><span class="p">)</span> <span class="ow">or</span> <span class="n">distance</span> <span class="o">&lt;=</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Camera distance (</span><span class="si">{</span><span class="n">distance</span><span class="si">}</span><span class="s2">) must be a positive, finite number."</span>
+            <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">animate_to</span><span class="p">(</span>
+            <span class="n">position</span><span class="o">=</span><span class="n">target_look_at</span> <span class="o">+</span> <span class="n">distance</span> <span class="o">*</span> <span class="n">_standard_view_direction</span><span class="p">(</span><span class="n">view</span><span class="p">),</span>
+            <span class="n">look_at</span><span class="o">=</span><span class="n">target_look_at</span><span class="p">,</span>
+            <span class="n">up_direction</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+            <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
 <div class="viewcode-block" id="CameraHandle.on_update">
 <a class="viewcode-back" href="../../../api/handles/camera_handles/#viser.CameraHandle.on_update">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">on_update</span><span class="p">(</span>
@@ -1342,7 +1509,11 @@
 
 <span class="sd">        The callback will be invoked with the action name as a string argument.</span>
 <span class="sd">        Available actions are: "reframe_view", "zoom_in", "zoom_out",</span>
-<span class="sd">        "perspective_view", "snapshot".</span>
+<span class="sd">        "perspective_view", "snapshot", plus custom button actions. Picking a</span>
+<span class="sd">        predefined view from the toolbar's "Orient camera" dropdown reports</span>
+<span class="sd">        "view_front", "view_back", "view_left", "view_right", "view_top",</span>
+<span class="sd">        "view_bottom" or "view_iso" (the camera has already started moving;</span>
+<span class="sd">        see :meth:`CameraHandle.set_view`).</span>
 
 <span class="sd">        The callback can be either a standard function or an async function:</span>
 

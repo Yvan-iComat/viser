@@ -515,11 +515,18 @@ with icons and tooltips.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>visible</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether the toolbar should be visible. Default is True.</p></li>
-<li><p><strong>buttons</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Sequence" title="(in Python v3.15)"><em>Sequence</em></a><em>[</em><em>ToolbarButton</em><em>] </em><em>| </em><em>None</em>) – Optional sequence of custom buttons to add to the toolbar.
+<li><p><strong>buttons</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Sequence" title="(in Python v3.15)"><em>Sequence</em></a><em>[</em><em>ToolbarButton</em><em>] </em><em>| </em><em>None</em>) – <p>Optional sequence of custom buttons to add to the toolbar.
 Each button is defined by a ToolbarButton with:
 - action: Custom action identifier (used in on_toolbar_action callbacks)
 - icon: Icon name from Tabler Icons (e.g., “IconCamera”, “IconDownload”)
-- tooltip: Tooltip text shown on hover</p></li>
+- tooltip: Tooltip text shown on hover</p>
+<p>Built-in actions are handled by the client: “reframe_view”,
+“zoom_in”, “zoom_out”, “snapshot”, and “standard_views”,
+which opens a dropdown of predefined camera views (front,
+back, left, right, top, bottom, isometric). Passing buttons
+replaces the default set (fit, orient camera, zoom in, zoom
+out, snapshot).</p>
+</p></li>
 <li><p><strong>top_offset</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Distance from the top of the window to the top of the
 toolbar. A number is interpreted as <code class="docutils literal notranslate"><span class="pre">em</span></code> units; a string is
 passed through as a raw CSS length (for example <code class="docutils literal notranslate"><span class="pre">&quot;20px&quot;</span></code> or

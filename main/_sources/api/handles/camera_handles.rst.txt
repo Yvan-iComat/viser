@@ -13,6 +13,13 @@ Camera Navigation Mode
    :members:
    :undoc-members:
 
+Predefined Camera Views
+-----------------------
+
+Names accepted by :meth:`viser.CameraHandle.set_view`.
+
+.. autodata:: viser.StandardCameraView
+
 Initial Camera Configuration
 ----------------------------
 
