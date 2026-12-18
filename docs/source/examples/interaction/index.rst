@@ -14,3 +14,4 @@ Examples showing user input and interaction handling.
    gui_in_scene
    scene_node_drag
    batched_scene_node_drag
+   trackpad_navigation

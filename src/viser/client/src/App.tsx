@@ -219,6 +219,10 @@ function ViewerRoot() {
     // tests/test_initial_camera_defaults.py) and the initial maxDistance
     // prop in CameraControls.tsx.
     configuredMaxOrbitDistance: 1e4,
+    cameraNavigationMode: "mouse",
+    // Must match the server-side defaults in _viser.py.
+    trackpadOrbitSpeed: 1.0,
+    trackpadPanSpeed: 1.0,
 
     // Scene management.
     nodeRefFromName,

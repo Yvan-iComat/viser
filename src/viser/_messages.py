@@ -1434,6 +1434,40 @@ class SetCameraMaxOrbitDistanceMessage(Message, include_in_scene_serialization=T
     max_orbit_distance: float
 
 
+# Wire format; the public API uses the `viser.CameraNavigationMode` enum.
+CameraNavigationModeLiteral = Literal["mouse", "trackpad"]
+
+
+@dataclasses.dataclass
+class SetCameraNavigationModeMessage(Message, include_in_scene_serialization=True):
+    """Server -> client message to set how wheel events move the camera.
+
+    - ``"mouse"``: the wheel dollies (camera-controls default).
+    - ``"trackpad"``: two-finger scroll orbits, Shift + two-finger scroll pans,
+      and pinch (a ``ctrlKey`` wheel event, or Safari's gesture events) dollies.
+
+    Drag and touch-screen gestures are the same in both modes.
+    """
+
+    mode: CameraNavigationModeLiteral
+
+
+@dataclasses.dataclass
+class SetCameraTrackpadOrbitSpeedMessage(Message, include_in_scene_serialization=True):
+    """Server -> client message to scale how fast two-finger scroll orbits in
+    ``"trackpad"`` navigation mode. 1.0 matches mouse-drag orbit speed."""
+
+    speed: float
+
+
+@dataclasses.dataclass
+class SetCameraTrackpadPanSpeedMessage(Message, include_in_scene_serialization=True):
+    """Server -> client message to scale how fast Shift + two-finger scroll pans
+    in ``"trackpad"`` navigation mode. 1.0 matches mouse-drag pan speed."""
+
+    speed: float
+
+
 @dataclasses.dataclass
 class SetOrientationMessage(
     Message,

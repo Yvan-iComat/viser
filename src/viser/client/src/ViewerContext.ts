@@ -55,6 +55,14 @@ export type ViewerMutable = {
    * boundary on the first scroll tick. See the per-frame reconciliation in
    * SynchronizedCameraControls. */
   configuredMaxOrbitDistance: number;
+  /** How wheel events move the camera ("mouse": wheel dollies; "trackpad":
+   * scroll orbits, Shift+scroll pans, pinch dollies). Read per event by the
+   * trackpad handler in SynchronizedCameraControls. */
+  cameraNavigationMode: "mouse" | "trackpad";
+  /** Multiplier on trackpad-mode scroll orbit (1.0 = mouse-drag speed). */
+  trackpadOrbitSpeed: number;
+  /** Multiplier on trackpad-mode Shift+scroll pan (1.0 = mouse-drag speed). */
+  trackpadPanSpeed: number;
 
   // Scene management.
   nodeRefFromName: {

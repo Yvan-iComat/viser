@@ -1686,6 +1686,39 @@ export interface SetCameraMaxOrbitDistanceMessage {
   type: "SetCameraMaxOrbitDistanceMessage";
   max_orbit_distance: number;
 }
+/** Server -> client message to set how wheel events move the camera.
+ *
+ * - ``"mouse"``: the wheel dollies (camera-controls default).
+ * - ``"trackpad"``: two-finger scroll orbits, Shift + two-finger scroll pans,
+ * and pinch (a ``ctrlKey`` wheel event, or Safari's gesture events) dollies.
+ *
+ * Drag and touch-screen gestures are the same in both modes.
+ *
+ *
+ * (automatically generated)
+ */
+export interface SetCameraNavigationModeMessage {
+  type: "SetCameraNavigationModeMessage";
+  mode: "mouse" | "trackpad";
+}
+/** Server -> client message to scale how fast two-finger scroll orbits in
+ * ``"trackpad"`` navigation mode. 1.0 matches mouse-drag orbit speed.
+ *
+ * (automatically generated)
+ */
+export interface SetCameraTrackpadOrbitSpeedMessage {
+  type: "SetCameraTrackpadOrbitSpeedMessage";
+  speed: number;
+}
+/** Server -> client message to scale how fast Shift + two-finger scroll pans
+ * in ``"trackpad"`` navigation mode. 1.0 matches mouse-drag pan speed.
+ *
+ * (automatically generated)
+ */
+export interface SetCameraTrackpadPanSpeedMessage {
+  type: "SetCameraTrackpadPanSpeedMessage";
+  speed: number;
+}
 /** Server -> client message to set a scene node's orientation.
  *
  * As with all other messages, transforms take the `T_parent_local` convention.
@@ -2596,6 +2629,9 @@ export type Message =
   | SetCameraFovMessage
   | SetCameraMinOrbitDistanceMessage
   | SetCameraMaxOrbitDistanceMessage
+  | SetCameraNavigationModeMessage
+  | SetCameraTrackpadOrbitSpeedMessage
+  | SetCameraTrackpadPanSpeedMessage
   | SetOrientationMessage
   | SetPositionMessage
   | TransformControlsUpdateMessage

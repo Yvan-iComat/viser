@@ -14,6 +14,7 @@ import { computeT_threeworld_world } from "./WorldTransformUtils";
 import { useThrottledMessageSender } from "./WebsocketUtils";
 import { isFormElement } from "./utils/isFormElement";
 import { EXCLUDE_FROM_BOUNDS } from "./utils/sceneBounds";
+import { classifyTrackpadWheel } from "./cameraTrackpad";
 
 // Rotation from the three.js camera convention to the OpenCV one. Constant, so
 // it lives at module scope instead of being rebuilt every render.
@@ -669,6 +670,105 @@ export function SynchronizedCameraControls() {
     if (held.has("ArrowUp")) cameraControls.rotate(0, -angular, true);
     if (held.has("ArrowDown")) cameraControls.rotate(0, angular, true);
   });
+
+  // Trackpad navigation mode. camera-controls maps every wheel event to one
+  // action (dolly), so a window-level CAPTURE listener runs first and takes
+  // over non-pinch wheel events over the viewport: scroll orbits, Shift+scroll
+  // pans. Pinch (`ctrlKey` wheel) falls through to camera-controls' own dolly.
+  // Safari reports pinch as non-standard `gesture*` events instead, handled
+  // below. The mode is read per event, so server updates apply immediately.
+  const gl = useThree((state) => state.gl);
+  React.useEffect(() => {
+    const canvasEl = gl.domElement;
+    // The element camera-controls listens on (drei connects it to R3F's event
+    // source, an ancestor of the canvas); it tags it with this attribute.
+    const getControlsElement = () =>
+      canvasEl.closest<HTMLElement>("[data-camera-controls-version]");
+    const isOverViewport = (target: EventTarget | null) => {
+      const el = getControlsElement();
+      return el !== null && target instanceof Node && el.contains(target);
+    };
+    // Controls to drive, or null when trackpad mode is off or a camera lock /
+    // gizmo drag has disabled them (the public rotate/truck/dolly APIs ignore
+    // `enabled`, so guard here like the keyboard handler does).
+    const trackpadControls = () => {
+      if (viewerMutable.cameraNavigationMode !== "trackpad") return null;
+      const controls = viewerMutable.cameraControl;
+      return controls !== null && controls.enabled ? controls : null;
+    };
+
+    let gestureStartDistance: number | null = null;
+
+    const onWheel = (event: WheelEvent) => {
+      const controls = trackpadControls();
+      if (controls === null || !isOverViewport(event.target)) return;
+      // If a Safari pinch is in progress, its gesture events own the dolly.
+      if (gestureStartDistance !== null) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      const height = getControlsElement()!.clientHeight || 1;
+      const action = classifyTrackpadWheel(event, height);
+      if (action.kind === "passthrough") return;
+      event.preventDefault();
+      event.stopPropagation();
+      // Same scaling camera-controls uses for drag rotate / wheel truck, so
+      // the gestures feel like their mouse-drag counterparts, further scaled
+      // by the server-set trackpad orbit / pan speeds.
+      if (action.kind === "rotate") {
+        const k = (2 * Math.PI * viewerMutable.trackpadOrbitSpeed) / height;
+        controls.rotate(
+          k * controls.azimuthRotateSpeed * action.dx,
+          k * controls.polarRotateSpeed * action.dy,
+          true,
+        );
+      } else {
+        const halfFov =
+          (camera.getEffectiveFOV() * THREE.MathUtils.DEG2RAD) / 2;
+        const scale =
+          (viewerMutable.trackpadPanSpeed *
+            controls.truckSpeed *
+            controls.distance *
+            Math.tan(halfFov)) /
+          height;
+        controls.truck(action.dx * scale, action.dy * scale, true);
+      }
+    };
+
+    // Safari: `scale` is the cumulative pinch factor since gesturestart.
+    const onGestureStart = (event: Event) => {
+      const controls = trackpadControls();
+      if (controls === null || !isOverViewport(event.target)) return;
+      event.preventDefault();
+      gestureStartDistance = controls.distance;
+    };
+    const onGestureChange = (event: Event) => {
+      if (gestureStartDistance === null) return;
+      event.preventDefault();
+      const controls = trackpadControls();
+      const scale = (event as Event & { scale?: number }).scale;
+      if (controls === null || !scale || !Number.isFinite(scale)) return;
+      controls.dollyTo(gestureStartDistance / scale, true);
+    };
+    const onGestureEnd = (event: Event) => {
+      if (gestureStartDistance === null) return;
+      event.preventDefault();
+      gestureStartDistance = null;
+    };
+
+    const capture = { capture: true, passive: false } as const;
+    window.addEventListener("wheel", onWheel, capture);
+    window.addEventListener("gesturestart", onGestureStart, capture);
+    window.addEventListener("gesturechange", onGestureChange, capture);
+    window.addEventListener("gestureend", onGestureEnd, capture);
+    return () => {
+      window.removeEventListener("wheel", onWheel, capture);
+      window.removeEventListener("gesturestart", onGestureStart, capture);
+      window.removeEventListener("gesturechange", onGestureChange, capture);
+      window.removeEventListener("gestureend", onGestureEnd, capture);
+    };
+  }, [gl, camera, viewerMutable]);
 
   // Stable ref callback so React only invokes it when the controls instance
   // actually attaches/changes -- `cameraLocks.apply()` should run on attach,

@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import atexit
 import dataclasses
+import enum
 import io
 import math
 import mimetypes
@@ -148,6 +149,24 @@ class InitialCameraConfig:
         self._broadcast(_messages.SetCameraFarMessage(self._far, initial=True))
 
 
+class CameraNavigationMode(str, enum.Enum):
+    """How wheel / touchpad gestures move the camera. Set via
+    :attr:`ViserServer.camera_navigation_mode` or
+    :attr:`CameraHandle.navigation_mode`.
+
+    Dragging and touch-screen gestures are the same in both modes.
+    """
+
+    MOUSE = "mouse"
+    """The scroll wheel dollies (default)."""
+
+    TRACKPAD = "trackpad"
+    """Two-finger scroll orbits, Shift + two-finger scroll pans, and pinch
+    dollies. A physical mouse wheel then orbits too; Ctrl + wheel still
+    dollies. Speeds are set by ``trackpad_orbit_speed`` and
+    ``trackpad_pan_speed``."""
+
+
 @dataclasses.dataclass
 class _CameraHandleState:
     """Information about a client's camera state."""
@@ -166,6 +185,26 @@ class _CameraHandleState:
     up_direction: npt.NDArray[np.float64]
     update_timestamp: float
     camera_cb: list[Callable[[CameraHandle], None | Coroutine]]
+    navigation_mode: CameraNavigationMode = CameraNavigationMode.MOUSE
+    trackpad_orbit_speed: float = 1.0
+    trackpad_pan_speed: float = 1.0
+
+
+def _validate_navigation_mode(mode: CameraNavigationMode) -> CameraNavigationMode:
+    try:
+        return CameraNavigationMode(mode)
+    except ValueError:
+        raise ValueError(
+            "Camera navigation mode must be a CameraNavigationMode "
+            f"(MOUSE or TRACKPAD), got {mode!r}."
+        ) from None
+
+
+def _validate_trackpad_speed(name: str, speed: float) -> float:
+    speed = float(speed)
+    if not math.isfinite(speed) or speed <= 0.0:
+        raise ValueError(f"{name} ({speed}) must be a positive, finite number.")
+    return speed
 
 
 class CameraHandle:
@@ -453,6 +492,72 @@ class CameraHandle:
         self._state.update_timestamp = time.time()
         self._state.client._websock_connection.queue_message(
             _messages.SetCameraMaxOrbitDistanceMessage(max_orbit_distance)
+        )
+
+    @property
+    def navigation_mode(self) -> CameraNavigationMode:
+        """How wheel / touchpad gestures move this client's camera; see
+        :class:`CameraNavigationMode`. Defaults to
+        ``CameraNavigationMode.MOUSE``. Synchronized automatically when
+        assigned.
+
+        To set the mode for every client at once, use
+        :attr:`ViserServer.camera_navigation_mode`."""
+        return self._state.navigation_mode
+
+    @navigation_mode.setter
+    def navigation_mode(self, mode: CameraNavigationMode) -> None:
+        mode = _validate_navigation_mode(mode)
+        if mode == self._state.navigation_mode:
+            return
+        self._state.navigation_mode = mode
+        self._state.client._websock_connection.queue_message(
+            _messages.SetCameraNavigationModeMessage(mode.value)
+        )
+
+    @property
+    def trackpad_orbit_speed(self) -> float:
+        """Multiplier for how fast two-finger scroll orbits this client's camera
+        in ``CameraNavigationMode.TRACKPAD``. Synchronized automatically when
+        assigned.
+
+        1.0 (default) orbits at mouse-drag speed: scrolling the viewport's
+        height turns the camera a full revolution. Use e.g. 0.5 if your
+        touchpad feels too fast. Has no effect in ``MOUSE`` mode. To set it
+        for every client at once, use
+        :attr:`ViserServer.camera_trackpad_orbit_speed`."""
+        return self._state.trackpad_orbit_speed
+
+    @trackpad_orbit_speed.setter
+    def trackpad_orbit_speed(self, speed: float) -> None:
+        speed = _validate_trackpad_speed("Trackpad orbit speed", speed)
+        if speed == self._state.trackpad_orbit_speed:
+            return
+        self._state.trackpad_orbit_speed = speed
+        self._state.client._websock_connection.queue_message(
+            _messages.SetCameraTrackpadOrbitSpeedMessage(speed)
+        )
+
+    @property
+    def trackpad_pan_speed(self) -> float:
+        """Multiplier for how fast Shift + two-finger scroll pans this client's
+        camera in ``CameraNavigationMode.TRACKPAD``. Synchronized
+        automatically when assigned.
+
+        1.0 (default) pans at mouse-drag speed: the point under the cursor
+        roughly follows the scroll distance. Has no effect in ``MOUSE`` mode.
+        To set it for every client at once, use
+        :attr:`ViserServer.camera_trackpad_pan_speed`."""
+        return self._state.trackpad_pan_speed
+
+    @trackpad_pan_speed.setter
+    def trackpad_pan_speed(self, speed: float) -> None:
+        speed = _validate_trackpad_speed("Trackpad pan speed", speed)
+        if speed == self._state.trackpad_pan_speed:
+            return
+        self._state.trackpad_pan_speed = speed
+        self._state.client._websock_connection.queue_message(
+            _messages.SetCameraTrackpadPanSpeedMessage(speed)
         )
 
     @property
@@ -747,6 +852,11 @@ class ClientHandle(DeprecatedAttributeShim if not TYPE_CHECKING else object):
         """Handle for interacting with the GUI."""
         self.camera: CameraHandle = CameraHandle(self)
         """Handle for reading from and manipulating the client's viewport camera."""
+        # Start from the server-wide navigation settings; the client itself
+        # receives them from the broadcast buffer, so nothing is sent here.
+        self.camera._state.navigation_mode = server._camera_navigation_mode
+        self.camera._state.trackpad_orbit_speed = server._camera_trackpad_orbit_speed
+        self.camera._state.trackpad_pan_speed = server._camera_trackpad_pan_speed
         self.local_storage: LocalStorageHandle = LocalStorageHandle(self)
         """Handle for reading and writing the client's browser localStorage."""
 
@@ -1293,6 +1403,9 @@ class ViserServer(DeprecatedAttributeShim if not TYPE_CHECKING else object):
         _client_autobuild.ensure_client_is_built()
 
         self._initial_camera = InitialCameraConfig(broadcast=server.queue_message)
+        self._camera_navigation_mode = CameraNavigationMode.MOUSE
+        self._camera_trackpad_orbit_speed: float = 1.0
+        self._camera_trackpad_pan_speed: float = 1.0
         self._connection = server
         self._connected_clients: dict[int, ClientHandle] = {}
         self._client_lock = threading.Lock()
@@ -1346,6 +1459,9 @@ class ViserServer(DeprecatedAttributeShim if not TYPE_CHECKING else object):
                     up_direction=np.array(message.up_direction),
                     update_timestamp=time.time(),
                     camera_cb=client.camera._state.camera_cb,
+                    navigation_mode=client.camera._state.navigation_mode,
+                    trackpad_orbit_speed=client.camera._state.trackpad_orbit_speed,
+                    trackpad_pan_speed=client.camera._state.trackpad_pan_speed,
                 )
 
                 # We consider a client to be connected after the first camera message is
@@ -1540,6 +1656,79 @@ class ViserServer(DeprecatedAttributeShim if not TYPE_CHECKING else object):
             server.initial_camera.look_at = (0.0, 0.0, 0.0)
         """
         return self._initial_camera
+
+    @property
+    def camera_navigation_mode(self) -> CameraNavigationMode:
+        """How wheel / touchpad gestures move the camera, for all clients; see
+        :class:`CameraNavigationMode`.
+
+        Assigning this applies the mode to every connected client and to
+        clients that connect later, replacing any per-client value set via
+        ``client.camera.navigation_mode``.
+
+        Example usage::
+
+            server.camera_navigation_mode = viser.CameraNavigationMode.TRACKPAD
+        """
+        return self._camera_navigation_mode
+
+    @camera_navigation_mode.setter
+    def camera_navigation_mode(self, mode: CameraNavigationMode) -> None:
+        mode = _validate_navigation_mode(mode)
+        self._camera_navigation_mode = mode
+        for client in self.get_clients().values():
+            client.camera._state.navigation_mode = mode
+        # Broadcast unconditionally (no no-op shortcut): it also has to override
+        # per-client values, and the buffered copy reaches future clients.
+        self._connection.queue_message(
+            _messages.SetCameraNavigationModeMessage(mode.value)
+        )
+
+    @property
+    def camera_trackpad_orbit_speed(self) -> float:
+        """Trackpad orbit speed multiplier, for all clients. See
+        :attr:`CameraHandle.trackpad_orbit_speed`.
+
+        Assigning this applies to every connected client and to clients that
+        connect later, replacing any per-client value.
+
+        Example usage::
+
+            server.camera_navigation_mode = viser.CameraNavigationMode.TRACKPAD
+            server.camera_trackpad_orbit_speed = 0.5
+        """
+        return self._camera_trackpad_orbit_speed
+
+    @camera_trackpad_orbit_speed.setter
+    def camera_trackpad_orbit_speed(self, speed: float) -> None:
+        speed = _validate_trackpad_speed("Trackpad orbit speed", speed)
+        self._camera_trackpad_orbit_speed = speed
+        for client in self.get_clients().values():
+            client.camera._state.trackpad_orbit_speed = speed
+        # Always broadcast; see camera_navigation_mode.
+        self._connection.queue_message(
+            _messages.SetCameraTrackpadOrbitSpeedMessage(speed)
+        )
+
+    @property
+    def camera_trackpad_pan_speed(self) -> float:
+        """Trackpad pan speed multiplier, for all clients. See
+        :attr:`CameraHandle.trackpad_pan_speed`.
+
+        Assigning this applies to every connected client and to clients that
+        connect later, replacing any per-client value."""
+        return self._camera_trackpad_pan_speed
+
+    @camera_trackpad_pan_speed.setter
+    def camera_trackpad_pan_speed(self, speed: float) -> None:
+        speed = _validate_trackpad_speed("Trackpad pan speed", speed)
+        self._camera_trackpad_pan_speed = speed
+        for client in self.get_clients().values():
+            client.camera._state.trackpad_pan_speed = speed
+        # Always broadcast; see camera_navigation_mode.
+        self._connection.queue_message(
+            _messages.SetCameraTrackpadPanSpeedMessage(speed)
+        )
 
     def _run_garbage_collector(self, force: bool = False) -> None:
         """Purge from the persistent broadcast buffer:

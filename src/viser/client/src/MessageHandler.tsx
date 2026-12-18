@@ -777,6 +777,18 @@ function useMessageHandler() {
         }
         return;
       }
+      case "SetCameraNavigationModeMessage": {
+        viewerMutable.cameraNavigationMode = message.mode;
+        return;
+      }
+      case "SetCameraTrackpadOrbitSpeedMessage": {
+        viewerMutable.trackpadOrbitSpeed = message.speed;
+        return;
+      }
+      case "SetCameraTrackpadPanSpeedMessage": {
+        viewerMutable.trackpadPanSpeed = message.speed;
+        return;
+      }
       case "SetOrientationMessage": {
         // Root node wxyz is kept in store for reactive world-rotation subscribers
         // (DefaultLights, InitialCameraSetter, WorldTransformUtils).
